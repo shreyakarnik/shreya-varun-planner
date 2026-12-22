@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Shreya &amp; Varun wedding planner</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#eeeeec"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="S &amp; V">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="img/logo.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="css/original.css">
+<style>
+/* css/original.css is the first planner's stylesheet; only its blur is extended from Safari to every browser. Below: input fields, dialog shell and toast only. */
+[hidden]{display:none!important}
+#dlg{width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;color:inherit;overflow:hidden}#dlg:not([open]){display:none}#dlg::backdrop{background:none}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}@keyframes sheet{from{opacity:0;transform:translateY(24px)}}@media(prefers-reduced-motion:no-preference){#dlg.in-anim article{animation:sheet .32s cubic-bezier(.22,.84,.26,1)}}
+#toast{position:fixed;inset:auto auto 112px 50%;transform:translateX(-50%);margin:0;border:0;background:#191919d9;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);box-shadow:inset 0 1px 1px #ffffff40,0 8px 24px #0003;color:#fff;border-radius:30px;padding:2px 8px 2px 20px;align-items:center;gap:6px;font:14px DM,Arial,sans-serif;width:max-content;max-width:calc(100% - 32px)}#toast:popover-open{display:flex}#toast button{text-decoration:underline;text-underline-offset:4px;padding:0 10px}
+.note{font:14px DM,Arial,sans-serif;margin:0 0 18px}
+.grid a{background:var(--action);color:#fff;border-radius:30px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 14px DM,Arial,sans-serif;text-decoration:none}
+/* guest page: two big counts, one stays card, one next step */
+.families.big{grid-template-columns:1fr 1fr;gap:14px}.families.big button{height:auto;min-height:176px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:0;padding:20px 22px;border-radius:26px;font-size:16px}
+.families.big strong{margin:0 0 -.08em;padding-top:.24em;font-size:clamp(68px,17vw,104px);line-height:1}.families.big small{color:inherit;opacity:.82;font-size:14px;margin:2px 0 0}
+.families.big+.lodging{margin-top:14px;padding-bottom:18px}.lodging:has(.plan-toggle){padding-bottom:10px}
+.lodging+.list{border-top:0;margin-top:18px}.calm{font:16px DM,Arial,sans-serif;color:var(--muted);margin:8px 0 0}
+.stays{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 6px}.stays>div+div{border-left:1px solid var(--line);padding-left:20px}.stays span{font:15px DM,Arial,sans-serif;display:block}.stays strong{font:400 40px/1.2 var(--display);display:block;padding-top:8px}.stays em{font:15px DM,Arial,sans-serif;color:var(--muted)}
+.chev{width:17px;transition:transform .3s cubic-bezier(.22,.84,.26,1)}[aria-expanded=true]>.chev{transform:rotate(90deg)}
+.nextup{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin-top:14px;padding:18px 24px;border-radius:24px;text-align:left;background:linear-gradient(125deg,#ffffffa1,#ffffff46);border:1px solid #fffe;box-shadow:0 6px 14px #00000004,inset 0 1px 1px #ffffffa3;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.nextup b{font:400 20px/1.3 var(--display);display:block;overflow-wrap:anywhere}.nextup small{margin:2px 0}.nextup>div{flex:1;min-width:0}.nextup i{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px #0000000f}
+.listhead{margin:34px 0 12px}.listhead h2{font-size:24px}.listhead h2 span{color:var(--muted);margin-left:4px}.listhead #panel{width:46px;height:46px;padding:0}.filters{display:grid;gap:4px}.filters .substates{flex-wrap:wrap}
+#dlg .r.more{min-height:66px}#dlg #more>*+*{margin-top:26px}
+@media(max-width:740px){.families.big{gap:10px}.families.big button{min-height:158px;padding:16px 18px;border-radius:24px;font-size:15px}.stays strong{font-size:36px}.nextup{padding:16px 18px;border-radius:22px}.listhead h2{font-size:21px}}
+.household{margin:14px -12px;padding:18px 12px 2px;border-radius:26px;background:linear-gradient(125deg,#ffffff9c,#ffffff4d);box-shadow:inset 0 0 0 1px #fffc,0 6px 14px #00000005}.household h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;font:400 20px/1.3 var(--display);overflow-wrap:anywhere}.household h3 small{flex:none;margin:0}.household .item:last-child{border-bottom:0}.care{display:flex;align-items:center;gap:7px;margin:4px 0 2px;font:14px/1.4 DM,Arial,sans-serif;color:var(--ink)}.care::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+/* input fields: one glass sheet, plain rows, hairlines, no boxes, light glass thumbs.
+   Burgundy and olive mean Shreya and Varun only; everything else is ink. */
+#dlg{--hair:#19191917;--rim:inset 0 1px 0 #fff,inset 0 0 0 .5px #ffffffb0;--spring:cubic-bezier(.3,1.25,.45,1)}
+#dlg article{background:linear-gradient(160deg,#fdfdfce6,#f5f5f3d6);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border:0;box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px #ffffff9e,0 30px 80px #1616162e;scrollbar-width:none}#dlg article::-webkit-scrollbar{display:none}
+#dlg.overlay{-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+#dlg .quiet{width:44px;padding:0;border-radius:50%;background:#ffffff8a;box-shadow:var(--rim),0 2px 10px #00000012}
+#dlg article:has(form,.fm){padding-bottom:0}#dlg :is(form,.fm){--red:#a3211d;--family:var(--action);font:400 16px/1.35 DM,Arial,sans-serif}
+#dlg :is(form,.fm)>*+*{margin-top:26px}#dlg :is(form,.fm)>:first-child{margin-top:14px}
+#dlg .gl{border-bottom:1px solid var(--hair)}#dlg .gl.bare{border:0}
+#dlg .r{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:0;padding:4px 2px;border-radius:0;font:400 16px/1.3 DM,Arial,sans-serif;text-align:left;justify-content:space-between;position:relative;cursor:pointer;transition:background .2s}
+#dlg .r:active:not(:disabled){transform:none}
+#dlg .r:not(.gl>.r:first-child,.gl>div:first-child>.r:first-child)::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--hair)}
+#dlg .r>span:first-child{flex:none}#dlg .r small{margin:1px 0 0;font-size:13px}
+#dlg .r input:not([type=checkbox],[type=radio]),#dlg .r select{flex:1;width:auto;min-width:0;height:46px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;appearance:none;font:400 16px DM,Arial,sans-serif;color:var(--ink);text-align:right}
+#dlg .r ::placeholder{color:#75736f}#dlg .r .v{color:var(--muted)}#dlg .r .v.set{color:var(--ink)}
+#dlg .r select{text-align-last:right;padding-right:20px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16' fill='none' stroke='%23777' stroke-width='1.700' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 3-3 3 3M3 10l3 3 3-3'/%3E%3C/svg%3E") right center no-repeat}
+#dlg .r::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1.5px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.22,.84,.26,1);z-index:1}#dlg .r:has(input:not([type=checkbox],[type=radio]):focus)::after{transform:none}#dlg .r.bad::after{background:var(--red);transform:none}#dlg .r:has(:focus-visible):has([type=checkbox],[type=radio],select),#dlg button.r:focus-visible{outline:2px solid var(--ink);outline-offset:-3px;border-radius:10px}
+#dlg .r input[type=time]{flex:none}#dlg .r input[type=time]::-webkit-calendar-picker-indicator{opacity:.45;margin-left:4px}
+#dlg .name input:not([type=radio]){text-align:left;height:62px;font:400 26px/1.2 var(--display)}#dlg .name ::placeholder{color:#8a8884}
+#dlg .r.bad input{color:var(--red)}#dlg .r.bad>span:first-child,#dlg .r.bad .v{color:var(--red)}#dlg .r.bad ::placeholder{color:var(--red)}
+#dlg .err{color:var(--red);font:14px DM,Arial,sans-serif;margin:0;padding:8px 2px 10px}#dlg .hint{color:var(--muted);font:13px/1.4 DM,Arial,sans-serif;margin:0;padding:0 2px 14px}
+#dlg textarea[data-f]{display:block;width:100%;min-height:84px;margin:0;padding:16px 2px;border:0;border-radius:0;background:none;outline:0;resize:none;field-sizing:content;font:400 16px/1.45 DM,Arial,sans-serif}#dlg .gl:has(textarea:focus){border-color:var(--ink)}
+
+#dlg [hidden]{display:none!important}#dlg .xr{display:flex;align-items:center;gap:14px;border-top:1px solid var(--hair);animation:drop .3s var(--spring)}#dlg .xr .r::before{display:none}#dlg .xr .xn{flex:1;min-width:0;min-height:68px}#dlg .xn input{font-size:21px!important;height:58px!important}#dlg .xr.first{border-top:0;animation:none}#dlg .xr.first .name{flex:1;min-width:0}#dlg .xr.first:has(#infant) .name input{font-size:21px}#dlg .cks{flex:none;display:flex;gap:4px}#dlg .ck{display:grid;justify-items:center;gap:4px;min-width:50px;margin:0;padding:8px 0;cursor:pointer}#dlg .ck small{margin:0;font-size:12px;white-space:nowrap}
+#dlg .ck input{appearance:none;width:26px;height:26px;margin:0;padding:0;border:0;border-radius:9px;background:#19191912;box-shadow:inset 0 1px 3px #0000001f,0 1px 0 #ffffffb0;display:grid;place-items:center;cursor:pointer;transition:background .2s,scale .2s}#dlg .ck input:active{scale:.92}#dlg .ck input::after{content:"";width:6px;height:11px;margin-top:-3px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .25s var(--spring)}#dlg .ck input:checked{background:var(--ink);box-shadow:inset 0 1px 1px #ffffff4d}#dlg .ck input:checked::after{transform:rotate(45deg)}#dlg .ck input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+/* list choice, tick on the right */
+#dlg fieldset{border:0;border-bottom:1px solid var(--hair);margin-inline:0;padding:0;min-width:0}#dlg .ls input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#dlg .ls .r{min-height:62px}#dlg .ls b{font:400 18px/1.25 var(--display);display:block}
+#dlg .ls .tk{color:var(--ink);opacity:0;transform:scale(.5);transition:opacity .18s,transform .3s var(--spring)}#dlg .ls :checked~.tk{opacity:1;transform:none}
+/* detail and message sheets */
+#dlg details{background:none;border-radius:0;border-top:1px solid var(--hair);margin:18px 0 0;padding:0;font:400 16px DM,Arial,sans-serif}#dlg summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-weight:400;list-style:none}#dlg summary::-webkit-details-marker{display:none}#dlg summary::after{content:"";width:7px;height:7px;margin-right:5px;border:solid #777;border-width:0 1.7px 1.7px 0;transform:rotate(-45deg);transition:transform .3s var(--spring)}#dlg details[open] summary::after{transform:rotate(45deg)}#dlg details p{margin:0 0 16px;color:var(--muted)}
+#dlg dl{border-color:var(--hair)}#dlg details+dl{margin-top:0}#dlg .det{border-top:1px solid var(--hair);margin-top:18px}
+#dlg #msg{display:block;width:100%;background:none;border:0;border-block:1px solid var(--hair);border-radius:0;padding:18px 2px;margin:0 0 18px;outline:0;resize:none;field-sizing:content;min-height:200px}#dlg #msg:focus{border-color:var(--ink)}
+/* segmented glass */
+#dlg .opt{--c:2;--x:0;position:relative;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));padding:4px;border-radius:26px;background:#1919190f;box-shadow:inset 0 1px 3px #0000000d,0 1px 0 #ffffff9e}#dlg .opt.c3{--c:3}#dlg .gl .opt{margin:18px 0 0}
+#dlg .opt::before{content:"";position:absolute;pointer-events:none;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--c));border-radius:22px;background:linear-gradient(160deg,#fff,#ffffffb3);box-shadow:inset 0 1px 1px #fff,inset 0 0 0 .5px #fff,0 1px 2px #00000014,0 4px 14px #0000001f;transform:translateX(calc(var(--x)*100%));transition:transform .42s var(--spring),scale .25s,background .25s}
+#dlg .opt:active::before{scale:1.04 1.1}
+#dlg .opt:has(label:nth-child(2) :checked){--x:1}#dlg .opt:has(label:nth-child(3) :checked){--x:2}
+#dlg .opt label{position:relative;display:block;margin:0;cursor:pointer}#dlg .opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+#dlg .opt label>span{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 6px;font:400 15px/1.2 DM,Arial,sans-serif;color:#555;transition:color .25s;text-align:center}
+#dlg .opt input:checked+span{color:var(--family);font-weight:700}#dlg .opt input:focus-visible+span{outline:2px solid var(--ink);outline-offset:-2px;border-radius:22px}
+#dlg .opt:has([data-family=Shreya] :checked)::before{background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--burgundy) 16%,#fff))}#dlg .opt:has([data-family=Varun] :checked)::before{background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--olive) 18%,#fff))}
+/* switch */
+#dlg .r input[type=checkbox]{appearance:none;flex:none;width:52px;height:30px;margin:0;border-radius:15px;background:#19191926;box-shadow:inset 0 1px 3px #00000014;position:relative;cursor:pointer;transition:background .25s;outline:0}
+#dlg .r input[type=checkbox]::after{content:"";position:absolute;width:30px;height:24px;top:3px;left:3px;border-radius:12px;background:linear-gradient(160deg,#fff,#fffffff0);box-shadow:0 1px 5px #0000002e,inset 0 1px 1px #fff;transition:left .35s var(--spring),scale .2s}#dlg .r input[type=checkbox]:active::after{scale:1.12}
+#dlg .r input[type=checkbox]:checked{background:var(--ink)}#dlg .r input[type=checkbox]:checked::after{left:19px}
+#dlg .step{display:flex;align-items:center;border-radius:22px;background:#1919190f}#dlg .step button{width:44px;min-height:40px;padding:0;font-size:20px;font-weight:400}#dlg .r .step input{flex:none;width:44px;height:40px;text-align:center;appearance:textfield}#dlg .step input::-webkit-inner-spin-button{display:none}
+#dlg .numrow .who{flex:0 1 118px;text-align:left;text-align-last:left;text-overflow:ellipsis}#dlg .r .cc{flex:none;width:84px;color:var(--muted)}
+#dlg .calx{padding:0 0 14px;animation:drop .3s var(--spring);font:14px DM,Arial,sans-serif}#dlg .calx .row b{font:400 17px var(--display)}#dlg .calx .g{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--muted);justify-items:center}#dlg .calx .g button{width:42px;max-width:100%;min-height:42px;padding:0;border-radius:50%;font-weight:400;font-size:16px;color:var(--ink)}#dlg .calx .g button:hover{background:#ffffffb8}#dlg .calx .g button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+#dlg .suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 16px}#dlg .suggestions:empty{display:none}#dlg #sug button{animation:drop .25s var(--spring)}#dlg #sug small{display:inline;margin:0 0 0 7px;font-size:12px;color:var(--muted)}#dlg .suggestions button{border:0;background:#ffffff70;box-shadow:var(--rim),0 1px 4px #0000000a;font:400 14px DM,Arial,sans-serif;min-height:40px;padding:4px 14px}
+#dlg .chev{transition:transform .3s var(--spring);color:#777;width:16px}#dlg [aria-expanded=true]>.chev{transform:rotate(90deg)}
+#dlg .rm{display:block;margin:18px auto 0!important;color:var(--red);font-weight:400}
+#dlg .df{position:sticky;bottom:0;z-index:1;display:flex;gap:8px;margin:18px -24px 0!important;padding:22px 24px 20px;background:linear-gradient(#f7f7f500,#f7f7f5f5 42%);pointer-events:none}#dlg .df button{pointer-events:auto;margin:0;min-height:52px;flex:1;border-radius:26px}
+#dlg .df .wide{background:#191919e0;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 1px 1px #ffffff5c,inset 0 0 0 .5px #ffffff38,0 8px 24px #0000002b}#dlg .df .again{flex:none;padding:0 20px;background:#ffffffa8;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--rim),0 6px 20px #0000001a}
+@media(max-width:740px){#dlg .df{margin:18px -18px 0!important;padding:22px 18px calc(18px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#dlg *,#dlg *::before,#dlg *::after{transition:none!important;animation:none!important}}
+@media(prefers-reduced-transparency:reduce){#dlg article{background:#f6f6f4}#dlg .gl{background:#fff}#dlg .df{background:#f4f4f2}}
+#dlg .pk .r input[type=checkbox]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;border-radius:0}#dlg .pk .r{min-height:58px}#dlg .pk .r>span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}#dlg button:disabled{opacity:.5}
+#you,#out{display:block;margin:4px auto 0;color:var(--muted)}.content:has(~#out:not([hidden])){padding-bottom:20px}#you{margin-top:20px}#out{margin-bottom:calc(130px + env(safe-area-inset-bottom))}
+#gate{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:20px;border:0;background:#efefed;color:inherit}#gate[open]{display:grid;place-items:center}#gate form{width:100%;max-width:340px;font:16px DM,Arial,sans-serif}#gate img{display:block;border-radius:15px}#gate h1{margin:18px 0 22px}#gate label{display:block;border-bottom:1px solid #19191926;padding:10px 0 0;margin:0;font:13px DM,Arial,sans-serif;color:var(--muted)}#gate label:focus-within{border-color:var(--ink)}#gate input{width:100%;height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;font:400 17px DM,Arial,sans-serif;color:var(--ink)}#gate p{min-height:20px;margin:12px 0;font:14px/1.4 DM,Arial,sans-serif;color:#a3211d}#gate .wide{width:100%;min-height:52px;margin:0;border-radius:26px}
+#sheetlink{display:none}@media(min-width:741px){#sheetlink{display:inline-flex}}
+body.sheeting{overflow:hidden}body.sheeting main{visibility:hidden}
+#sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#efefed;font:14px DM,Arial,sans-serif}
+#sheet>header{display:flex;align-items:center;gap:16px;padding:14px 20px;position:static;background:none;border:0;flex-wrap:wrap}#sheet h1{font-size:24px;margin:0}#sheet header small{margin:2px 0 0}#sheet header p{margin:0 0 0 auto;display:grid;text-align:right;color:var(--muted);font-size:13px;gap:2px}#sh-state{color:var(--ink)}#sheet .quiet{width:44px;padding:0;border-radius:50%}
+#sh-grid{flex:1;overflow:auto;margin:0 14px 14px;border-radius:18px;background:#fffffff2;box-shadow:inset 0 0 0 1px #fff,0 8px 30px #0000000f;outline:0;cursor:cell;user-select:none;-webkit-user-select:none}
+#sheet table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:0;min-width:max-content}
+#sheet td,#sheet th{height:32px;padding:0 9px;border-right:1px solid #19191914;border-bottom:1px solid #19191914;font:400 14px DM,Arial,sans-serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
+#sheet thead{position:sticky;top:0;z-index:3}#sheet thead th{background:#f4f4f2;font-weight:700;height:34px}#sheet thead .abc th{height:22px;font-weight:400;font-size:11px;text-align:center;color:var(--muted)}
+#sheet tbody th{position:sticky;left:0;z-index:2;background:#f4f4f2;color:var(--muted);text-align:center;font-size:12px;padding:0;cursor:pointer}
+#sheet .fam{font-family:var(--display);font-size:15px;background:#fafaf9;color:var(--ink)}#sheet tr[data-family=Shreya].first .fam{color:var(--burgundy)}#sheet tr[data-family=Varun].first .fam{color:var(--olive)}#sheet tr.on:not(.first) .fam{border-bottom-color:#19191914}
+#sheet tbody tr:not(.on) td{background:#f7f7f5}
+#sheet .sel{background:#19191912!important}#sheet .cur{box-shadow:inset 0 0 0 2px var(--ink)}#sheet .oops{color:#a3211d;background:#a3211d12!important}
+#sheet td:has(#sh-in){padding:0;overflow:visible}#sh-in{width:100%;height:31px;margin:0;padding:0 9px;border:0;border-radius:0;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);outline:0;font:400 14px DM,Arial,sans-serif;color:var(--ink);user-select:text;-webkit-user-select:text}
+#view .pickday{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin:18px 0 6px;padding:20px 22px;text-align:left;border-radius:26px;border:0;color:var(--ink);background:linear-gradient(135deg,#ffffffd9,#ffffff80);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px #ffffffb3,0 10px 30px #00000014;height:auto;white-space:normal}
+.pickday b{display:block;font:400 clamp(27px,7.4vw,42px)/1.15 var(--display)}.pickday small{display:block;margin:0 0 4px;font:14px DM,Arial,sans-serif;color:var(--muted)}
+.pickday .chg{flex:none;display:inline-flex;align-items:center;gap:6px;padding:11px 14px 11px 18px;border-radius:24px;background:#191919;color:#fff;font:700 14px DM,Arial,sans-serif}.pickday .chg svg{width:16px;height:16px;transform:rotate(90deg)}
+@media(max-width:480px){#view .pickday{display:block}.pickday .chg{margin-top:16px;width:100%;justify-content:center}}
+.days{display:grid;gap:12px;margin-top:20px}.days button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:auto;min-height:88px;padding:16px 20px;text-align:left;white-space:normal;color:var(--ink);border:0;border-radius:24px;background:#ffffff73;box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px #ffffff99,0 4px 14px #0000000d}.days button[aria-current]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.days b{display:block;font:400 26px/1.2 var(--display)}.days small{display:block;margin-top:3px;font:14px DM,Arial,sans-serif;color:var(--muted)}.days svg{flex:none;width:20px;height:20px}
+.past{margin-top:26px}</style></head><body>
+<main><header><div class="top"><div class="brand"><img alt="" width="46" height="46" src="img/logo.svg"><div>Shreya &amp; Varun<small>December 2027 · Pune &amp; Mumbai</small></div></div><button class="top-reminder" id="bell" data-a="bell"></button></div></header>
+<div class="content" id="view"><p>Loading…</p></div>
+<button class="link" id="you" hidden></button><button class="link" id="out" hidden>Copy family link</button>
+<nav class="dock" id="dock" data-selected="guests" aria-label="Wedding planner"></nav></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" popover="manual" role="status"></div>
+<div id="sheet" hidden></div>
+<input type="file" id="vcf" accept=".vcf,text/vcard,text/x-vcard" hidden>
+<script src="config.js"></script><script src="backend.js"></script>
+<script id="app">
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TIERS=[['Full Shaadi Squad','All Events'],['I Do Crew','Wedding in Pune, reception in Mumbai'],['Here for the Buffet','Reception in Mumbai only']];
+const RSVP=['Not sent','Awaiting reply','Attending','Declined'],CITY=['Pune','Mumbai'],FROM=['Mumbai','Pune','USA','Canada','Other'];
+const CC=[['+91','India'],['+1','US, Canada'],['+44','UK'],['+971','UAE'],['+61','Australia'],['+65','Singapore'],['+64','New Zealand'],['+49','Germany']];
+const S={guests:[],entries:[],tasks:[]}, got={}; let db=null,mode='load',demo=null,view='guests',D=null,orig=null,kind='',saving=false,months={};
+const F={q:'',side:'',tier:-1,rsvp:0,sub:-1,stay:'',find:false,panel:false,rooms:false,done:false};
+const ymd=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const today=(n=0)=>{const d=new Date;d.setDate(d.getDate()+n);return ymd(d)};
+const nice=(s,o={weekday:'short',day:'numeric',month:'long',year:'numeric'})=>s?new Date(s+'T12:00').toLocaleDateString('en-GB',o):'';
+const clock=t=>{const h=+t.slice(0,2);return (h%12||12)+t.slice(2)+(h<12?' am':' pm')};
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2}), pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const norm=s=>(s||'').trim().replace(/\s+/g,' ').toLowerCase(), clone=o=>JSON.parse(JSON.stringify(o));
+const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const noStay=()=>({Pune:{on:false,days:'',booked:false},Mumbai:{on:false,days:'',booked:false}});
+/* start the next guest from the last answers, so there is less to choose */
+const last=()=>{try{const l=JSON.parse(localStorage.lastGuest);if(TIERS[l.tier]&&/^(Shreya|Varun)$/.test(l.side))return l}catch{}return{side:'Shreya',tier:0}};
+const blank={guests:()=>({name:'',side:F.side||last().side,tier:last().tier,group:'',infant:false,senior:false,ord:0,solo:false,origin:'',other:'',stay:'unknown',stays:noStay(),arriveDate:'',arriveTime:'',airport:'',phone:'',email:'',status:0}),event:()=>newEvent(),item:()=>({kind:'shopping',name:'',price:'',notes:'',done:false}),tasks:()=>({name:'',due:today(),owner:'Both',done:false})};
+const coll={guests:'guests',event:'entries',item:'entries',tasks:'tasks'}, noun={guests:'guest',event:'event',item:'item',tasks:'reminder'};
+/* an infant follows the family's reply until one is set for them */
+const G=()=>{const l=demo||S.guests;return l.some(g=>g.infant&&!g.status)?l.map(g=>{if(!g.infant||g.status||!norm(g.group))return g;const f=l.filter(p=>!p.infant&&norm(p.group)===norm(g.group)).map(p=>p.status),s=f.includes(2)?2:f.includes(1)?1:f.length&&f.every(x=>x===3)?3:0;return s?{...g,status:s}:g}):l};
+const cities=g=>g.stay==='yes'?CITY.filter(c=>g.stays[c].on):[];
+const toBook=(g,c)=>g.status!==3&&g.stay==='yes'&&(c?g.stays[c].on&&!g.stays[c].booked:!cities(g).length||cities(g).some(c=>!g.stays[c].booked));
+const stayOk=(g,f)=>!f||(f==='book'?toBook(g):f==='needs'?g.stay==='yes':f==='nocity'?toBook(g)&&!cities(g).length:f==='unknown'?g.status!==3&&g.stay==='unknown':toBook(g,f));
+const from=g=>g.origin==='Other'?g.other||'Other':g.origin;
+const stayTxt=g=>g.status===3?'Declined':g.stay==='no'?'No stay':g.stay==='unknown'?'Stay: follow up':cities(g).map(c=>{const s=g.stays[c];return c+(s.days?' · '+pl(+s.days,'day'):'')+(s.booked?' · Booked':'')}).join(' / ')||'City needed';
+const ini=n=>esc(n.trim().split(/\s+/).slice(0,2).map(w=>[...w][0]).join('').toUpperCase());
+function rooms(c){const m=new Map,un=[],out=[];for(const g of G())if(toBook(g,c)){const k=g.solo?'s:'+g.id:norm(g.group)?'g:'+norm(g.group):'u:'+g.id;m.has(k)||m.set(k,[]);m.get(k).push(g)}
+ for(const e of m.values()){e.sort((a,b)=>b.stays[c].days-a.stays[c].days||a.name.localeCompare(b.name));for(let i=0;i<e.length;i+=4)out.push({label:(e[0].solo?e[0].name+' · Solo':e[0].group||e[0].name+' · No group yet')+(e.length>4?' · '+(1+i/4):''),members:e.slice(i,i+4)})}
+ return{c,rooms:out.sort((a,b)=>a.label.localeCompare(b.label)),un}}
+/* saving */
+const chain={};
+function write(c,id,fn){const k=c+'/'+id;const p=(chain[k]||Promise.resolve()).catch(()=>{}).then(()=>fn(db.doc(k)));chain[k]=p;return p}
+function local(c,id,patch,del){if(!demo)return;const i=demo.findIndex(g=>g.id===id);if(del)i>=0&&demo.splice(i,1);else if(i>=0)demo[i]={...demo[i],...patch};else demo.push({...patch,id});render()}
+async function put(c,id,data,isNew){data=clone(data);delete data.id;if(demo&&c==='guests')return local(c,id,data);if(!db)throw{code:'off'};await write(c,id,d=>isNew?d.set(data):d.update(data))}
+async function del(c,id){if(demo&&c==='guests')return local(c,id,0,true);if(!db)throw{code:'off'};await write(c,id,d=>d.delete())}
+const why=e=>e?.code==='off'?'Not connected yet, so this wasn’t saved. Try again in a moment.':e?.code==='invalid_argument'?'That wasn’t saved. Open the family link again and retry.':e?.code==='quota_exceeded'?'The planner’s storage is full.':'That didn’t save. Please try again.';
+let tt;function toast(m,label,fn){const t=$('toast');t.replaceChildren(document.createTextNode(m));const b=document.createElement('button');b.textContent=label||'OK';b.className='txt';b.onclick=()=>{t.hidePopover();fn?.()};t.append(b);try{t.hidePopover();t.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{t.hidePopover()}catch{}},8000)}
+const quick=(p)=>p.catch(e=>toast(why(e)));
+/* icons: Lucide, as in the first planner */
+const P={back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',cal:'<path d="M16 14v2.200l1.600 1"/><path d="M16 2v3"/><path d="M21 7.338V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2.338"/><path d="M3 9h5.859"/><path d="M8 2v3"/><circle cx="16" cy="16" r="6"/>',check:'<path d="M20 6 9 17l-5-5"/>',next:'<path d="m9 18 6-6-6-6"/>',prev:'<path d="m15 18-6-6 6-6"/>',copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.100 0-2-.9-2-2V4c0-1.100.9-2 2-2h10c1.100 0 2 .9 2 2"/>',list:'<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',open:'<path d="M21.200 8.400c.5.380.8.970.8 1.600v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.600l8-6a2 2 0 0 1 2.400 0l8 6Z"/><path d="m22 10-8.970 5.700a1.940 1.940 0 0 1-2.060 0L2 10"/>',mail:'<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',chat:'<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.290a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',find:'<path d="m21 21-4.340-4.340"/><circle cx="11" cy="11" r="8"/>',send:'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.500-19a.496.496 0 0 0-.635-.635l-19 6.500a.5.5 0 0 0-.024.937l7.930 3.180a2 2 0 0 1 1.112 1.110z"/><path d="m21.854 2.147-10.940 10.939"/>',bag:'<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.400 5.467a2 2 0 0 0-.4 1.200V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.200l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.600.8z"/>',slide:'<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',on:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/>',off:'<rect width="18" height="18" x="3" y="3" rx="2"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.870"/><circle cx="9" cy="7" r="4"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const VIEWS=[['guests','Guest Management','users'],['itinerary','The Day','cal'],['shopping','Wedding Shopping','bag']];
+const fam=s=>{const a=$('dlg').querySelector('article');if(a)a.dataset.family=s};
+const shown=()=>G().filter(g=>(!F.side||g.side===F.side)&&(F.tier<0||g.tier===F.tier)&&stayOk(g,F.stay)&&[g.name,from(g),...cities(g),g.group,g.airport,g.phone,g.email,TIERS[g.tier][0]].join(' ').toLowerCase().includes(F.q.trim().toLowerCase()));
+const rs=(g,r)=>!r||(r===1?g.status<2:g.status>1);
+const filtered=()=>shown().filter(g=>F.sub>=0?g.status===F.sub:rs(g,F.rsvp)).sort((a,b)=>a.name.localeCompare(b.name));
+const empty=(i,h,p,x='')=>`<div class="empty"><div class="post">${ic(i)}</div><h2>${h}</h2>${p?`<p>${p}</p>`:''}${x}</div>`;
+/* one next step, most pressing first; otherwise say plainly that nothing is needed */
+function nextStep(all){const t0=today(),due=S.tasks.filter(t=>!t.done&&t.due<=t0).sort((a,b)=>a.due.localeCompare(b.due)),by=(a,b)=>a.name.localeCompare(b.name),yes=(all=all.filter(g=>!g.infant)).filter(g=>g.status===2).sort(by);
+ if(due.length)return{t:due[0].name,s:(due[0].due<t0?'Overdue':'Due today')+(due.length>1?` · ${due.length-1} more after this`:''),a:'edit',k:'tasks',v:due[0].id};
+ const ask=yes.filter(g=>stayOk(g,'unknown')||stayOk(g,'nocity'));if(ask.length)return{t:`Ask ${ask[0].name} about their stay`,s:ask.length>1?`${ask.length-1} more after this`:'They’re coming, but the stay isn’t confirmed',a:'edit',k:'guests',v:ask[0].id};
+ const un=all.filter(g=>g.status===0).sort(by);if(un.length)return{t:`Invite ${un[0].name}`,s:un.length>1?`${un.length-1} more after this, whenever you’re ready`:'Your last invitation to send',a:'send',v:un[0].id};
+ const w=all.filter(g=>g.status===1).length;return{done:1,t:'You’re all caught up',s:w?`Waiting on ${w} ${w===1?'reply':'replies'}. Nothing to do.`:'Nothing needs you right now.'}}
+/* people in the same family group sit together, in the order they were added */
+function households(l){const m=new Map;for(const g of l){const k=norm(g.group)||'u:'+g.id;m.has(k)||m.set(k,[]);m.get(k).push(g)}return[...m.values()].map(h=>h.sort((a,b)=>(a.pos||0)-(b.pos||0)||(a.ord||0)-(b.ord||0)||a.name.localeCompare(b.name)))}
+const age=g=>g.infant?AGE.infant[0]:g.senior?AGE.senior[0]:'';
+/* a private note for the couple: someone very young or elderly still needs their room sorted. It goes once that is booked, declined or not needed. */
+const care=l=>l.some(g=>age(g)&&(toBook(g)||stayOk(g,'unknown')))?'<p class="care">Follow up for accommodations</p>':'';
+const kin=g=>norm(g.group)?G().filter(p=>norm(p.group)===norm(g.group)):[g];
+const sub=(g,inFam)=>{const t=[!inFam&&g.group,age(g),g.solo&&'Separate room'].filter(Boolean).join(' · ');return(t?`<small>${esc(t)}</small>`:'')+(inFam?'':care(kin(g)).replace(/<(\/?)p/g,'<$1span'))};
+const guestRow=(g,inFam)=>`<div class="item" data-family="${esc(g.side)}"><button class="person" id="g-${esc(g.id)}" data-a="open" data-v="${esc(g.id)}"><i>${ini(g.name)}</i><div class="identity"><b>${esc(g.name)}</b><small class="familyname">${esc(g.side)}’s side</small>${sub(g,inFam)}</div><span class="tier">${TIERS[g.tier][0]}</span><span class="travel">${esc(from(g)||'Origin unknown')}<small>${esc(stayTxt(g))}</small></span></button><button class="pill s${g.status}" data-a="${g.status<2&&!g.infant?'send':'open'}" data-v="${esc(g.id)}">${g.status?RSVP[g.status]:g.infant?'With family':'Send RSVP'}</button></div>`;
+function guests(){const all=G(),R=CITY.map(rooms),bk=all.filter(g=>toBook(g)),nc=all.filter(g=>stayOk(g,'nocity')).length,uk=all.filter(g=>stayOk(g,'unknown')).length,l=filtered(),nx=all.length?nextStep(all):null,on=F.tier>=0||F.stay||F.sub>=0;
+ return `<div class="guest-actions row"><h1>Guests Attending <span>${all.filter(g=>g.status===2).length}</span></h1><div class="bar">${all.length?`<button class="search-toggle" id="find" data-a="find" aria-label="Search guests" aria-expanded="${F.find}">${ic(F.find?'x':'find')}</button>`:''}<button class="light" id="sheetlink" data-a="opensheet">Open sheet</button><button class="primary" id="add" data-a="add" data-v="guests">${ic('plus')}Add guest</button></div></div>
+${F.find?`<label class="search expanded">${ic('find')}<input id="q" type="search" aria-label="Find a guest" placeholder="Search guest, group or city" value="${esc(F.q)}"></label>`:`<nav class="families big" aria-label="Filter by family">${['Shreya','Varun'].map(s=>{const m=all.filter(g=>g.side===s);return `<button id="p-side-${s}" data-family="${s}" aria-pressed="${F.side===s}" data-a="side" data-v="${s}"><span>${s}’s side</span><strong>${m.length}</strong><small>${m.length?m.filter(g=>g.status===2).length+' attending':'No guests yet'}</small></button>`}).join('')}</nav>
+<section class="lodging" aria-label="Accommodation"><div class="row"><h2>Stays to book</h2></div>${bk.length?`<div class="stays">${CITY.map((c,i)=>{return `<div><span>${c}</span><strong>${R[i].rooms.length} <em>${R[i].rooms.length===1?'room':'rooms'}</em></strong></div>`}).join('')}</div><button class="plan-toggle" id="plan" data-a="plan" aria-expanded="${F.rooms}"><span>${F.rooms?'Hide room plan':'Room plan'}</span>${ic('next').replace('<svg','<svg class="chev"')}</button>${F.rooms?`<div class="rooms"><small>Up to 4 guests a room. Confirm dates before booking.</small>${nc||uk?`<div class="stay-notes">${nc?`<button id="p-nc" aria-pressed="${F.stay==='nocity'}" data-a="stay" data-v="nocity">${nc} missing city</button>`:''}${uk?`<button id="p-uk" aria-pressed="${F.stay==='unknown'}" data-a="stay" data-v="unknown">${uk} to follow up</button>`:''}</div>`:''}${R.map(r=>r.rooms.length||r.un.length?`<section><h3>${r.c} · ${pl(r.rooms.length,'room')}</h3>${r.un.map(g=>`<button class="assign" data-a="edit" data-v="${esc(g.id)}">${esc(g.name)}<span>Add family group</span></button>`).join('')}${r.rooms.map(m=>`<div class="room"><div class="row"><b>${esc(m.label)}</b><span>${m.members.length}/4</span></div>${m.members.map(g=>`<button class="room-member" data-family="${esc(g.side)}" data-a="edit" data-v="${esc(g.id)}"><span>${esc(g.name)}</span><small>${g.stays[r.c].days?pl(+g.stays[r.c].days,'day'):'Days TBD'} · ${RSVP[g.status]}</small></button>`).join('')}<button class="mark-room" data-a="book" data-c="${r.c}" data-v="${esc(m.members.map(g=>g.id).join(','))}">Mark room booked</button></div>`).join('')}</section>`:'').join('')}</div>`:''}`:'<p class="calm">Nothing to book right now.</p>'}</section>
+${nx?nx.done?`<div class="nextup"><i>${ic('check')}</i><div><b>${nx.t}</b><small>${nx.s}</small></div></div>`:`<button class="nextup" id="next" data-a="${nx.a}" ${nx.k?`data-k="${nx.k}"`:''} data-v="${esc(nx.v)}"><div><small>Next, just this</small><b>${esc(nx.t)}</b><small>${esc(nx.s)}</small></div>${ic('next')}</button>`:''}`}
+${demo?'<p class="demo">Sample list · Unsaved <button class="link" data-a="exit">Exit demo</button></p>':''}
+${all.length?`<div class="row listhead" id="lh"><h2>${F.side?F.side+'’s side':'Everyone'} <span>${l.length}</span></h2><div class="row bar">${F.side||on?'<button class="link" id="reset" data-a="reset">Clear</button>':''}<button class="${on?'applied':'light'}" id="panel" aria-label="Filter guests" aria-expanded="${F.panel}" data-a="panel">${ic('slide')}</button></div></div>
+${F.panel?`<div class="filters">${[[RSVP,'sub',F.sub],[TIERS.map(t=>t[0]),'tier',F.tier]].map(([x,a,c])=>`<div class="substates">${x.map((t,i)=>`<button class="link" id="p-${a}-${i}" aria-pressed="${c===i}" data-a="${a}" data-v="${i}">${t}</button>`).join('')}</div>`).join('')}<div class="substates"><button class="link" id="p-needs" aria-pressed="${F.stay==='needs'}" data-a="needs">Needs stay</button></div></div>`:''}`:''}
+<section class="list">${l.length?`<div class="columns"><span>Guest</span><span>Invitation</span><span>Travel &amp; stay</span><span>RSVP</span></div>`+households(l).map(h=>h.length>1?`<div class="household"><h3>${esc(h[0].group)}<small>${h.length} guests</small></h3>${care(kin(h[0]))}${h.map(g=>guestRow(g,true)).join('')}</div>`:guestRow(h[0],false)).join(''):all.length?empty('open','No matching guests','','<button class="link" data-a="reset">Clear filters</button>'):empty('open','Who’s coming?','Start with one name. Everything else can wait.','<button class="link" id="sample" data-a="sample">Explore sample list</button>')}</section>`}
+/* ---------- The Day: four days; opens by itself on the one that is on now or next ---------- */
+const FUN=[['haldi','Haldi &amp; Mehendi'],['nischitartham','Nischitartham'],['wedding','Wedding'],['reception','Reception']];
+let dayPick=null;
+/* India's date, and a celebration running past midnight still counts as the same day until 4 am */
+const indiaDay=()=>new Date(Date.now()-4*36e5).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const eventsOf=f=>S.entries.filter(e=>e.kind==='itinerary'&&e.fn===f).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const datesOf=f=>[...new Set(eventsOf(f).map(e=>e.date).filter(Boolean))];
+function autoDay(){const t=indiaDay(),dated=FUN.map(([f])=>[f,datesOf(f).at(-1)]).filter(x=>x[1]);if(!dated.length)return FUN[0][0];
+ const next=dated.filter(x=>x[1]>=t);if(!next.length)return dated.at(-1)[0];
+ /* earliest coming date wins; on a tie, the usual order of the four */
+ const first=f=>datesOf(f).find(d=>d>=t);return next.reduce((a,b)=>first(b[0])<first(a[0])?b:a)[0]}
+const dayNow=()=>dayPick||autoDay();
+const span=f=>{const d=datesOf(f),o={day:'numeric',month:'short'};return!d.length?'Date to be added':d.length===1?nice(d[0],{weekday:'long',day:'numeric',month:'long'}):`${nice(d[0],o)} to ${nice(d.at(-1),o)}`};
+const when=f=>{const t=indiaDay(),d=datesOf(f);if(d.includes(t))return'Today';const n=d.find(x=>x>t);if(!n)return'';const k=Math.round((Date.parse(n)-Date.parse(t))/864e5);return k===1?'Tomorrow':k<=30?`In ${k} days`:''};
+function itinerary(){const f=dayNow(),l=eventsOf(f),t=indiaDay(),old=l.filter(e=>e.date<t),now=l.filter(e=>e.date>=t),split=old.length&&now.length;
+ const list=l=>l.map((e,i)=>`<div>${e.date!==l[i-1]?.date?`<h3>${e.date===t?'Today, ':''}${nice(e.date)}</h3>`:''}<div class="plan-row"><button class="plan-edit" id="e-row-${esc(e.id)}" data-a="edit" data-k="event" data-v="${esc(e.id)}"><time>${esc(clock(e.time))}</time><span><b>${esc(e.name)}</b>${e.place?`<small>${esc(e.place)}</small>`:''}${e.notes?`<small>${esc(e.notes)}</small>`:''}</span></button></div></div>`).join('');
+ const name=FUN.find(x=>x[0]===f)[1],w=when(f);
+ return`<section class="planner-page"><div class="row"><h1>The Day</h1><button class="primary" id="add" data-a="add" data-v="event">${ic('plus')}Add event</button></div>
+<button class="pickday" id="pickday" data-a="pickday" aria-haspopup="dialog"><span><small>${[w,span(f)].filter(Boolean).join(' · ')}</small><b>${name}</b></span><span class="chg">Change day${ic('next')}</span></button>
+${l.length?`<div class="row meta"><span>${pl(l.length,'event')}</span><span>India time (IST)</span></div>${split?list(now)+`<details class="past"><summary>Earlier</summary>${list(old)}</details>`:list(l)}`:empty('cal',`Nothing planned yet`,`Add the first ${name} event with its date and time.`)}</section>`}
+function pickDay(){const f=dayNow();D=null;kind='';show(`${head('Choose a day')}<div class="days">${FUN.map(([k,n])=>{const w=when(k);return`<button type="button" data-a="fnday" data-v="${k}" ${k===f?'aria-current="true"':''}><span><b>${n}</b><small>${[w,span(k)].filter(Boolean).join(' · ')}</small></span>${k===f?ic('check'):ic('next')}</button>`}).join('')}</div>`)}
+/* a new event starts on the day you are looking at */
+const newEvent=()=>{const fn=dayNow();return{kind:'itinerary',fn,name:'',date:datesOf(fn).at(-1)||'',time:'',place:'',notes:''}};
+function moveEvent(){if(D.id)return;const mine=FUN.flatMap(([f])=>datesOf(f).slice(-1));if(D.date&&!mine.includes(D.date))return;D.date=datesOf(D.fn).at(-1)||'';delete months.date;redate('date',false)}
+const guessDay=n=>/nischi|nichay|nishchi|engage/i.test(n)?'nischitartham':/recep/i.test(n)?'reception':/wedding|shaadi|muhur|phera|baraat/i.test(n)?'wedding':'haldi';
+function shopping(){const l=S.entries.filter(e=>e.kind==='shopping').sort((a,b)=>a.done-b.done||a.name.localeCompare(b.name));
+ return `<section class="planner-page"><div class="row"><h1>Wedding Shopping</h1><button class="primary" id="add" data-a="add" data-v="item">${ic('plus')}Add item</button></div><div class="row meta"><span>${l.filter(e=>e.done).length} of ${l.length} purchased</span><span>Priced total · ${inr(l.reduce((n,e)=>n+Number(e.price||0),0))}</span></div>${l.map(e=>`<div class="plan-row"><button class="quiet" id="tick-${esc(e.id)}" data-a="tick" data-v="${esc(e.id)}" aria-pressed="${!!e.done}" aria-label="${esc(e.name)} purchased">${ic(e.done?'on':'off')}</button><button class="plan-edit" data-a="edit" data-k="item" data-v="${esc(e.id)}"><span><b class="${e.done?'bought':''}">${esc(e.name)}</b>${e.notes?`<small>${esc(e.notes)}</small>`:''}</span><span>${e.price?inr(e.price):'—'}</span></button></div>`).join('')||empty('bag','What do you need?','Add items and prices, then check off each purchase.')}</section>`}
+function reminders(){const op=S.tasks.filter(t=>!t.done),l=(F.done?S.tasks.filter(t=>t.done):op).sort((a,b)=>a.due.localeCompare(b.due)),t0=today();
+ return `<div class="row tasks"><div><h1>Reminders</h1><div class="total">${op.length}<span> open</span></div></div><button class="primary" id="add" data-a="add" data-v="tasks">${ic('plus')}Add task</button></div><div class="row meta"><span>${op.length} open · ${op.filter(t=>t.due<t0).length} overdue</span><button class="secondary" id="p-done" data-a="done">${F.done?'View open':`Completed (${S.tasks.length-op.length})`}</button></div><section class="list">${l.map(t=>`<button class="item person" data-family="${esc(t.owner)}" data-a="edit" data-k="tasks" data-v="${esc(t.id)}"><div><b>${esc(t.name)}</b><small class="${!t.done&&t.due<=t0?'urgent':''}">${t.done?'Completed':t.due<t0?'Overdue':t.due===t0?'Due today':'Upcoming'} · ${nice(t.due,{day:'numeric',month:'short',year:'numeric'})} · <span class="familyname">${esc(t.owner)}</span></small></div>${ic('next')}</button>`).join('')||empty('list',F.done?'No completed tasks yet':'Nothing pending',F.done?'':'Add a reminder for a vendor payment, RSVP follow-up or travel booking.')}</section>`}
+let docked='';
+function render(){const a=document.activeElement,id=$('view').contains(a)?a.id:'',sel=id==='q'?a.selectionStart:null,n=S.tasks.filter(t=>!t.done).length;
+ $('bell').innerHTML=ic('bell')+'<span>Reminders</span>'+(n?`<b class="badge">${n}</b>`:'');$('bell').setAttribute('aria-label','Reminders'+(n?', '+n+' open':''));$('bell').setAttribute('aria-pressed',view==='reminders');
+ if(docked!==view){docked=view;$('dock').dataset.selected=view;$('dock').innerHTML=VIEWS.map(([v,t,i])=>`<a href="#${v}" ${v===view?'aria-current="page"':''}>${v===view?ic(i):''}<span>${t}</span></a>`).join('')}
+ const ready=demo||(got.guests&&got.entries&&got.tasks);
+ $('view').innerHTML=(mode==='slow'?'<p class="note">Still trying to reach your saved planner. What you see may be out of date.</p>':mode==='off'?'<p class="note">Your saved planner isn’t available in this view, so changes can’t be saved. Reload the page to try again.</p>':'')+(ready||mode==='off'?{guests,itinerary,shopping,reminders}[view]():'<p>Loading…</p>');
+ if(id&&$(id)){$(id).focus({preventScroll:true});if(sel!=null)$('q').setSelectionRange(sel,sel)}}
+/* input fields */
+const bad=k=>`<p class="err" id="e-${k}" role="alert" hidden></p>`;
+const inp=(k,at)=>`<input id="${k}" data-f="${k}" value="${esc(D[k])}" autocomplete="off" aria-describedby="e-${k}" ${at}>`;
+const fld=(k,l,at='')=>`<label class="r" id="w-${k}"><span>${l}</span>${inp(k,at)}</label>${bad(k)}`;
+const nm=(ph,n)=>`<label class="r name" id="w-name">${inp('name',`aria-label="${ph}" placeholder="${ph}" maxlength="${n}"`)}</label>${bad('name')}`;
+const area=k=>`<div class="gl"><textarea id="${k}" data-f="${k}" aria-label="Notes" placeholder="Notes" maxlength="600">${esc(D[k])}</textarea></div>`;
+const seg=(k,l,opts,c='')=>`<div class="opt ${c}" role="radiogroup" aria-label="${l}">${opts.map(([v,t,x])=>`<label ${x||''}><input type="radio" id="${k}-${esc(v)}" name="${k}" data-f="${k}" value="${esc(v)}" ${String(D[k])===String(v)?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
+const menu=(k,l,opts)=>`<label class="r"><span>${l}</span><select id="${k}" data-f="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${String(D[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+const sw=(k,l,on)=>`<label class="r"><span>${l}</span><input type="checkbox" role="switch" id="${k}" data-f="${k}" ${on?'checked':''}></label>`;
+const date=(k,l)=>`<div id="d-${k}">${dateIn(k,l)}</div>`;
+function dateIn(k,l,open){let m=months[k];if(!m){const s=D[k]||(k==='due'?today():'2027-12-01');m=months[k]=[+s.slice(0,4),+s.slice(5,7)-1]}
+ const first=(new Date(m[0],m[1],1).getDay()+6)%7,n=new Date(m[0],m[1]+1,0).getDate();
+ return `<button type="button" class="r" id="${k}" data-l="${l}" data-a="cal" data-v="${k}" aria-expanded="${!!open}"><span>${l}</span><span class="v ${D[k]?'set':''}">${D[k]?nice(D[k],{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'Choose'}</span></button>${bad(k)}${open?`<div class="calx"><div class="row"><button type="button" data-a="mon" data-v="${k}" data-n="-1" aria-label="Previous month">${ic('prev')}</button><b>${new Date(m[0],m[1],1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button type="button" data-a="mon" data-v="${k}" data-n="1" aria-label="Next month">${ic('next')}</button></div><div class="g">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}${'<span></span>'.repeat(first)}${Array.from({length:n},(_,i)=>{const v=ymd(new Date(m[0],m[1],i+1));return `<button type="button" data-a="day" data-k="${k}" data-v="${v}" aria-label="${nice(v)}" aria-pressed="${D[k]===v}">${i+1}</button>`}).join('')}</div>${D[k]&&k==='arriveDate'?`<button type="button" class="link" data-a="day" data-k="${k}" data-v="">Clear date</button>`:''}</div>`:''}`}
+const redate=(k,open)=>{$('d-'+k).innerHTML=dateIn(k,$(k).dataset.l,open)};
+const quickd=(k,o)=>o.length?`<div class="suggestions">${o.map(([v,t])=>`<button type="button" data-a="day" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`:'';
+const SIDE=[['Shreya','Shreya','data-family="Shreya"'],['Varun','Varun','data-family="Varun"']];
+/* names: a new empty field appears under the last one as soon as it has text */
+/* age boxes: at most one of the two is ticked */
+const AGE={infant:['<5 y/o','Under 5 years old'],senior:['>75 y/o','Over 75 years old']};
+const box=(k,id,at,on)=>`<label class="ck"><input type="checkbox" id="${id}" ${at} aria-label="${AGE[k][1]}" ${on?'checked':''}><small aria-hidden="true">${esc(AGE[k][0])}</small></label>`;
+const row=i=>`<div class="xr"><label class="r name xn"><input id="x-${i}" data-x="${i}" aria-label="Family member ${i+2}, full name" placeholder="Add another name" maxlength="100" autocomplete="off" value="${esc(D.extra[i].name)}"></label><div class="cks" id="xi-${i}">${['infant','senior'].map(k=>box(k,`${k}-${i}`,`data-xi="${i}" data-k="${k}"`,D.extra[i][k])).join('')}</div></div>`;
+const tidy=s=>s.trim().replace(/\s+/g,' ');
+const everyone=o=>[tidy(o.name),...(o.extra||[]).map(p=>tidy(p.name))].filter(Boolean);
+/* "Kumar D’s Family"; if there is already a Kumar D, take another letter of the surname: "Kumar Do’s Family" */
+const others=()=>G().filter(g=>!D.key||!String(g.id).startsWith(D.key));
+const taken=s=>others().some(g=>norm(g.group)===norm(s));
+function familyName(full){const w=full.split(' '),f=w[0],l=w.length>1?w.at(-1):'',end='’s Family';
+ const same=p=>others().some(g=>{const o=norm(g.name).split(' ');return o.length>1&&o[0]===norm(f)&&o.at(-1).startsWith(norm(p))&&norm(g.name)!==norm(full)});
+ for(let i=1;i<=l.length;i++){const p=l[0].toUpperCase()+l.slice(1,i),s=`${f} ${p}${end}`;if(!taken(s)&&!same(p))return s}
+ const s=`${l?f+' '+l:f}${end}`;let k=2;if(!taken(s))return s;while(taken(`${s} ${k}`))k++;return `${s} ${k}`}
+function coupleName(all){const s=all.map(a=>a.split(' ')[0]).join(' & ');if(!taken(s))return s;const t=all.join(' & ');let k=2;if(!taken(t))return t;while(taken(`${t} ${k}`))k++;return `${t} ${k}`}
+/* one WhatsApp number per family member, so each can be sent their own RSVP request */
+const splitPhone=p=>{const c=CC.map(c=>c[0]).sort((a,b)=>b.length-a.length).find(c=>p.startsWith(c))||p.match(/^\+\d+(?= )/)?.[0]||'+91';return{cc:c,num:p?p.replace(c,'').trim():''}};
+const joinPhone=(cc,num)=>{let n=num.trim();if(!n)return'';n=n.startsWith('+')?n:cc+' '+n.replace(/^0+/,'');const d=n.replace(/\D/g,'');return/[^\d\s()+.-]/.test(n)||d.length<7||d.length>15?null:n};
+const kinOf=()=>norm(D.group)?G().filter(g=>g.id!==D.id&&!g.infant&&norm(g.group)===norm(D.group)).sort((a,b)=>(a.ord||0)-(b.ord||0)):[];
+const callable=()=>D.id?kinOf().map(g=>({k:g.id,name:g.name})):(D.extra||[]).map((p,i)=>({k:String(i),name:tidy(p.name),infant:p.infant})).filter(p=>p.name&&!p.infant);
+const ccs=v=>[...CC,...CC.some(c=>c[0]===v)?[]:[[v,'']]].map(([c,t])=>`<option value="${esc(c)}" label="${esc(c)}" ${c===v?'selected':''}>${esc(c)} ${esc(t)}</option>`).join('');
+function numbers(){const all=callable(),x=D.nums,box=$('nums'),first=n=>n.split(' ')[0];
+ for(let i=box.querySelectorAll('.numrow').length;i<x.length;i++)box.insertAdjacentHTML('beforeend',`<div class="r numrow" id="w-nm-${i}"><select class="who" data-nk="who" data-ni="${i}" aria-label="Whose number"></select><select class="cc" data-nk="cc" data-ni="${i}" aria-label="Country code">${ccs(x[i].cc)}</select><input id="nm-${i}" data-nk="num" data-ni="${i}" type="tel" inputmode="tel" autocomplete="off" aria-label="WhatsApp number" placeholder="98765 43210" value="${esc(x[i].num)}" aria-describedby="e-nm-${i}"></div>${bad('nm-'+i)}`);
+ x.forEach((n,i)=>{const row=$('w-nm-'+i);row.hidden=!all.some(p=>p.k===n.who);if(row.hidden)$('e-nm-'+i).hidden=true;
+  row.querySelector('.who').innerHTML=all.filter(p=>p.k===n.who||!x.some(o=>o.who===p.k)).map(p=>`<option value="${esc(p.k)}" ${p.k===n.who?'selected':''}>${esc(all.filter(q=>first(q.name)===first(p.name)).length>1||first(p.name)===first(tidy(D.name))?p.name:first(p.name))}</option>`).join('')});
+ $('wn').textContent=all.length?first(tidy(D.name)):'';$('addnum').hidden=!all.some(p=>!x.some(n=>n.who===p.k))}
+function people(){if(D.id)return;const x=D.extra||=[];if((x.length?x.at(-1).name:D.name).trim()&&x.length<11)x.push({name:'',infant:false,senior:false});
+ const c=$('more-names');for(let i=c.querySelectorAll('[data-x]').length;i<x.length;i++)c.insertAdjacentHTML('beforeend',row(i));
+ $('ages').hidden=!D.name.trim();x.forEach((p,i)=>$('xi-'+i).hidden=!p.name.trim());
+ /* two people share a group; three or more become the first person's family. A group typed or tapped by hand is left alone. */
+ const all=everyone(D),n=all.length;$('w-solo').hidden=n>1;
+ if(!D.own){D.group=n>2?familyName(all[0]):n===2?coupleName(all):'';if($('group').value!==D.group)$('group').value=D.group}}
+const FORM={
+guests:()=>`${D.id||demo?'':`<button type="button" class="r imp" data-a="phone"><span>Import from contacts</span>${ic('next')}</button>`}<div class="gl bare"><div class="xr first">${nm('Full name',100).replace(bad('name'),'')}<div class="cks" id="ages">${(D.id?['infant','senior']:['senior']).map(k=>box(k,k,`data-f="${k}"`,D[k])).join('')}</div></div>${bad('name')}${D.id?'':'<div id="more-names"></div>'}<label class="r" id="w-group"><span>Family group</span><input id="group" data-f="group" maxlength="80" placeholder="Optional" autocomplete="off" value="${esc(D.group)}" aria-describedby="gh"></label><div class="suggestions" id="sug" role="group" aria-label="Suggested family groups"></div><p class="hint" id="gh" aria-live="polite"></p>${seg('side','Side',SIDE)}</div>
+<fieldset class="gl ls" aria-label="Invitation category">${TIERS.map((t,i)=>`<label class="r"><input type="radio" name="tier" id="tier-${i}" data-f="tier" value="${i}" ${D.tier===i?'checked':''}><span><b>${t[0]}</b><small>${t[1]}</small></span><span class="tk">${ic('check')}</span></label>`).join('')}</fieldset>
+${D.id||D.more?'':`<button type="button" class="r more" id="moreb" data-a="more"><span>Add details<small id="ms"></small></span>${ic('plus')}</button>`}<div id="more" ${D.id||D.more?'':'hidden'}><div class="gl">${menu('origin','Travelling from',[['','Unknown'],...FROM.map(x=>[x,x])])}<div id="oth">${fld('other','City or country','maxlength="100" placeholder="Required"')}</div><button type="button" class="r" id="arrb" data-a="arr" aria-expanded="${!!(D.arriveDate||D.arriveTime||D.airport)}"><span>Arrival in India</span>${ic('next').replace('<svg','<svg class="chev"')}</button><div id="arr" ${D.arriveDate||D.arriveTime||D.airport?'':'hidden'}>${date('arriveDate','Date')}${fld('arriveTime','Time (IST)','type="time"')}${fld('airport','Airport','maxlength="120" placeholder="Name or code"')}<div class="suggestions">${['Mumbai (BOM)','Pune (PNQ)','Delhi (DEL)'].map(a=>`<button type="button" data-a="air" data-v="${a}">${a}</button>`).join('')}</div></div></div>
+<div class="gl">${menu('stay','Accommodation',[['unknown','Follow up'],['yes','Needs stay'],['no','No stay']])}<div id="cit">${CITY.map((c,i)=>`<div id="c-${c}">${sw('on-'+c,`${c}<small>${i?'Reception':'Haldi, Mehendi &amp; wedding'}</small>`,D.stays[c].on)}<div id="cd-${c}"><div class="r"><span>Days in ${c}</span><div class="step"><button type="button" data-a="step" data-v="${c}" data-n="-1" aria-label="Fewer days in ${c}">−</button><input id="days-${c}" data-f="days-${c}" type="number" inputmode="numeric" min="1" max="365" placeholder="TBD" aria-label="Days in ${c}" value="${esc(D.stays[c].days)}"><button type="button" data-a="step" data-v="${c}" data-n="1" aria-label="More days in ${c}">+</button></div></div>${sw('booked-'+c,c+' booked',D.stays[c].booked)}</div></div>`).join('')}<p class="hint" id="ch">Turn on each city where they need a room.</p></div>
+<div id="w-solo">${sw('solo','Separate room',D.solo)}</div></div>
+<div class="gl"><div class="r" id="w-num"><span>WhatsApp<small id="wn"></small></span><select class="cc" id="cc" data-f="cc" aria-label="Country code">${[...CC,...CC.some(c=>c[0]===D.cc)?[]:[[D.cc,'']]].map(([c,t])=>`<option value="${esc(c)}" label="${esc(c)}" ${c===D.cc?'selected':''}>${esc(c)} ${esc(t)}</option>`).join('')}</select><input id="num" data-f="num" type="tel" inputmode="tel" autocomplete="off" aria-label="WhatsApp number" placeholder="98765 43210" value="${esc(D.num)}" aria-describedby="e-num"></div>${bad('num')}<div id="nums"></div><button type="button" class="r" id="addnum" data-a="addnum"><span>Add another number</span>${ic('plus')}</button>${fld('email','Email','type="email" inputmode="email" placeholder="Optional"')}</div>
+<div class="gl">${menu('status','RSVP',RSVP.map((r,i)=>[i,r]))}</div></div>`,
+event:()=>{const ds=[...new Set(S.entries.filter(e=>e.kind==='itinerary').map(e=>e.date))].sort().slice(0,6);return `<div class="gl">${nm('Event name',100)}</div><div class="gl">${menu('fn','Day',FUN)}${date('date','Date')}${quickd('date',ds.map(d=>[d,nice(d,{weekday:'short',day:'numeric',month:'short'})]))}${fld('time','Starts (IST)','type="time"')}${fld('place','Location','maxlength="180" placeholder="Venue or address"')}</div>${area('notes')}`},
+item:()=>`<div class="gl">${nm('Item',100)}</div><div class="gl"><label class="r" id="w-price"><span>Price (₹)</span><input id="price" data-f="price" inputmode="decimal" autocomplete="off" placeholder="0" value="${D.price?esc(Number(D.price).toLocaleString('en-IN',{maximumFractionDigits:2})):''}" aria-describedby="e-price"></label>${bad('price')}</div>${area('notes')}`,
+tasks:()=>`<div class="gl">${nm('What needs doing?',200)}</div><div class="gl">${date('due','Due')}${quickd('due',[[today(),'Today'],[today(1),'Tomorrow'],[today(7),'In a week']])}</div>${seg('owner','Assigned to',[...SIDE,['Both','Both']],'c3')}${D.id?`<div class="gl">${sw('done','Completed',D.done)}</div>`:''}`};
+const head=(t,back)=>`<div class="row"><h2 id="dt">${esc(t)}</h2><button type="button" class="quiet" data-a="${back||'close'}" ${back?`data-v="${esc(D.id)}"`:''} aria-label="${back?'Guest details':'Close'}">${ic(back?'back':'x')}</button></div>`;
+const show=h=>{const d=$('dlg');d.className='overlay'+(d.open?'':' in-anim');d.innerHTML=`<article>${h}</article>`;if(!d.open)d.showModal()};
+/* Full Shaadi Squad is invited to everything, so a room in both cities goes on the booking list unless a stay was already chosen */
+const DAYS={Pune:'2',Mumbai:'1'}; /* days in each city for everyone in the Full Shaadi Squad, until changed */
+function autoStay(){if(D.tier===0&&D.stay==='unknown'){D.stay='yes';for(const c of CITY){D.stays[c].on=true;D.stays[c].days=DAYS[c]}D.auto=true}else if(D.tier!==0&&D.auto){D.stay='unknown';D.stays=noStay();D.auto=false}}
+function form(k,g){kind=k;months={};D=clone(g);if(k==='guests'&&D.cc===undefined){const c=CC.map(c=>c[0]).sort((a,b)=>b.length-a.length).find(c=>D.phone.startsWith(c));D.cc=c||D.phone.match(/^\+\d+(?= )/)?.[0]||'+91';D.num=D.phone.slice(D.phone?D.cc.length:0).trim()}
+ if(k==='guests'&&!g.id)autoStay();if(k==='guests'&&!D.nums)D.nums=D.id?kinOf().filter(g=>g.phone).map(g=>({who:g.id,...splitPhone(g.phone)})):[];paint();orig=JSON.stringify(D);if(!g.id)$('name').focus()}
+function paint(){const n=kind==='tasks'?(D.id?'Edit reminder':'New reminder'):(D.id?'Edit ':'Add ')+noun[kind];show(`${head(n)}<form novalidate>${FORM[kind]()}<p class="err" id="ferr" role="alert" hidden></p>${D.id?`<button type="button" class="link rm" data-a="remove">Remove ${noun[kind]}</button>`:''}<div class="df"><button type="submit" class="wide" value="done">Save</button></div></form>`);sync()}
+function sync(){fam(kind==='guests'?D.side:kind==='tasks'?D.owner:'');if(kind!=='guests')return;
+ people();numbers();if($('ms'))$('ms').textContent=D.auto?'Room added in Pune and Mumbai':'Travel, stay and contact. Optional, any time.';$('oth').hidden=D.origin!=='Other';$('cit').hidden=D.stay!=='yes';for(const c of CITY){$('cd-'+c).hidden=!D.stays[c].on;$('c-'+c).classList.toggle('on',D.stays[c].on)}$('ch').hidden=CITY.some(c=>D.stays[c].on);
+ const gs=new Map;for(const g of G())if(g.group&&g.id!==D.id){const k=norm(g.group);gs.has(k)||gs.set(k,{v:g.group,m:[]});gs.get(k).m.push(g)}
+ const q=norm(D.group),ex=gs.get(q),ns=norm(D.name).split(' '),last=ns.length>1?ns.at(-1):'';
+ /* rank: starts with what's typed, then any word that does, then a member's name; same surname and same side break ties */
+ const rank=(k,e)=>{const kin=last.length>1&&(k.split(' ').includes(last)||e.m.some(g=>norm(g.name).split(' ').at(-1)===last)),hit=!q?(kin?1:0):k.startsWith(q)?4:k.split(' ').some(w=>w.startsWith(q))?3:e.m.some(g=>norm(g.name).split(' ').some(w=>w.startsWith(q)))?2:q.length>1&&k.includes(q)?1:0;return hit&&hit*10+(kin?4:0)+(e.m.some(g=>g.side===D.side)?2:0)+Math.min(e.m.length,9)/10};
+ const top=ex||q&&!D.own&&!D.id?[]:[...gs].map(([k,e])=>[rank(k,e),e]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(([,e])=>[e.v,e.m.length]);
+ $('sug').innerHTML=top.map(([v,n])=>`<button type="button" data-a="grp" data-v="${esc(v)}">${esc(v)}<small>${n||'New'}</small></button>`).join('');
+ $('gh').textContent=!q?'':ex?`With ${ex.m[0].name}${ex.m.length>1?` + ${ex.m.length-1} more`:''}`:top.length?'':!D.own&&!D.id?`Everyone above, together`:'New group';$('gh').hidden=!$('gh').textContent}
+const hot=()=>window.claude?.hot?.snapshot?.(()=>({view,kind,D:$('dlg').open&&$('dlg').querySelector('form')?D:null,orig}));
+function fail(k,m){const e=$('e-'+k);e.textContent=m;e.hidden=false;$('w-'+k)?.classList.add('bad');if(k==='date')$('date').classList.add('bad');return k}
+/* contacts: Android Chrome opens the phone's own picker; everywhere else reads an exported .vcf file. Nothing is saved until "Add". */
+let X=[];
+const picker=()=>!!(navigator.contacts?.select&&window.ContactsManager);
+function vcards(text){const out=[],qp=(s,cs)=>{const b=[];s.replace(/=([0-9A-F]{2})|([\s\S])/gi,(m,h,c)=>{h?b.push(parseInt(h,16)):b.push(...new TextEncoder().encode(c));return''});try{return new TextDecoder(cs||'utf-8').decode(new Uint8Array(b))}catch{return s}};
+ const un=s=>s.replace(/\\n/gi,' ').replace(/\\([,;:\\])/g,'$1').trim();
+ for(const card of text.replace(/\r\n?/g,'\n').split(/^BEGIN:VCARD$/im).slice(1)){const c={name:'',tels:[],emails:[]};let n='',org='';
+  /* join soft-wrapped quoted-printable lines first, then ordinary folded ones */
+  const lines=card.replace(/^([^:\n]*QUOTED-PRINTABLE[^:\n]*:(?:[^\n]*=\n)+[^\n]*)/gim,m=>m.replace(/=\n[ \t]?/g,'')).replace(/\n[ \t]/g,'').split('\n');
+  for(const l of lines){const i=l.indexOf(':');if(i<0)continue;const h=l.slice(0,i).toUpperCase(),k=h.split(';')[0].replace(/^.*\./,'');let v=l.slice(i+1);if(h.includes('QUOTED-PRINTABLE'))v=qp(v,h.match(/CHARSET=([\w-]+)/)?.[1]);
+   if(k==='FN')c.name=un(v);else if(k==='N'){const p=v.split(/(?<!\\);/).map(un);n=[p[1],p[2],p[0]].filter(Boolean).join(' ')}else if(k==='ORG')org=un(v.split(/(?<!\\);/)[0]);
+   else if(k==='TEL')c.tels.push([un(v).replace(/^tel:/i,''),/CELL|MOBILE|IPHONE/.test(h)?2:/FAX|PAGER/.test(h)?0:1]);else if(k==='EMAIL')c.emails.push(un(v))}
+  c.name=tidy(c.name||n||org);c.tel=c.tels.filter(t=>t[1]).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';c.email=c.emails[0]||'';if(c.name)out.push(c)}
+ return out}
+async function fromPhone(){if(!picker())return $('vcf').click();
+ try{const can=await navigator.contacts.getProperties(),l=await navigator.contacts.select(['name','tel','email'].filter(p=>can.includes(p)),{multiple:true});if(l.length)review(l.map(c=>({name:tidy(c.name?.[0]||''),tel:c.tel?.[0]||'',email:c.email?.[0]||''})).filter(c=>c.name))}catch{$('vcf').click()}}
+function review(l){if(!l.length)return toast('No contacts found in that file');
+ const tail=p=>p.replace(/\D/g,'').slice(-10),have=new Set(G().map(g=>tail(g.phone)).filter(t=>t.length>6)),names=new Set(G().map(g=>norm(g.name))),dupIn=new Set;
+ X=l.map(c=>{const raw=c.tel.replace(/[^\d+]/g,'').replace(/^00/,'+'),t=tail(raw),dup=have.has(t)||names.has(norm(c.name))||t.length>6&&dupIn.has(t);dupIn.add(t);return{id:uid(),name:c.name.slice(0,100),raw,email:/^\S+@\S+\.\S+$/.test(c.email)?c.email:'',dup,on:!dup}}).sort((a,b)=>a.dup-b.dup||a.name.localeCompare(b.name));
+ D={...blank.guests(),cc:'+91'};kind='';sheet()}
+const tick=()=>{const n=X.filter(c=>c.on).length;$('xadd').textContent=n?`Add ${pl(n,'guest')}`:'Choose who to add';$('xadd').disabled=!n};
+function sheet(){show(`${head('Add from contacts')}<div class="fm"><div class="gl ls pk">${X.map((c,i)=>`<label class="r"><input type="checkbox" data-pick="${i}" ${c.on?'checked':''}><span>${esc(c.name)}<small>${c.dup?'Already on your list':esc(c.raw||'No number')}</small></span><span class="tk">${ic('check')}</span></label>`).join('')}</div>${seg('side','Side',SIDE)}<fieldset class="gl ls" aria-label="Invitation category">${TIERS.map((t,i)=>`<label class="r"><input type="radio" name="tier" id="tier-${i}" data-f="tier" value="${i}" ${D.tier===i?'checked':''}><span><b>${t[0]}</b><small>${t[1]}</small></span><span class="tk">${ic('check')}</span></label>`).join('')}</fieldset>${X.some(c=>c.raw&&!c.raw.startsWith('+'))?`<div class="gl"><label class="r"><span>Country code<small>For numbers saved without one</small></span><select id="xcc" data-f="cc">${ccs(D.cc)}</select></label></div>`:''}<p class="err" id="ferr" role="alert" hidden></p><div class="df"><button type="button" class="wide" id="xadd" data-a="xadd"></button></div></div>`);tick()}
+async function addPicked(){if(saving)return;const pick=X.filter(c=>c.on),t=D;saving=true;$('xadd').disabled=true;let n=0;
+ try{for(const c of pick){$('xadd').textContent=`Adding ${++n} of ${pick.length}`;if(c.done)continue;const g={...blank.guests(),side:t.side,tier:t.tier,name:c.name,email:c.email,phone:joinPhone(t.cc,c.raw)||'',pos:nextPos()};if(g.tier===0){g.stay='yes';for(const k of CITY){g.stays[k].on=true;g.stays[k].days=DAYS[k]}}await put('guests',c.id,g,true);c.done=true}
+  try{localStorage.lastGuest=JSON.stringify({side:t.side,tier:t.tier})}catch{}saving=false;shut();reset();render();toast(`${pl(pick.length,'guest')} added`)}
+ catch(e){saving=false;tick();$('ferr').textContent=why(e);$('ferr').hidden=false}}
+/* ---------- guest sheet: a small spreadsheet over the same guest list ----------
+   One guest per row. Rows that touch are one family; an empty row starts the next. Everything saves by itself. */
+const COLS=[['name','Name',210],['phone','WhatsApp',160],['side','Side',90],['tier','Category',170],['age','Age',84],['from','Travelling from',130],['stay','Accommodation',130],['Pune','Days in Pune',104],['Mumbai','Days in Mumbai',116],['email','Email',210],['status','RSVP',130]];
+const STAY={unknown:'Follow up',yes:'Needs stay',no:'No stay'};
+const PICK={side:['Shreya','Varun'],tier:TIERS.map(t=>t[0]),age:[AGE.infant[0],AGE.senior[0]],from:FROM.filter(x=>x!=='Other'),stay:Object.values(STAY),status:RSVP};
+let rows=null,cur=[0,0],anc=[0,0],editing=null,past=[],future=[],busy=false,queued=0,retry=0,home=0,drag=false;
+const gone=new Set,dead=new Set,onServer=new Set;
+const isOn=()=>location.hash==='#sheet';
+const nextPos=()=>Math.floor(Math.max(0,...S.guests.map(g=>+g.pos||0)))+1;
+const empty0=()=>({id:'',pos:null,fam:'',v:{},bad:{}});
+const filled=r=>COLS.some(([k])=>r.v[k]);
+const cells=g=>{const v={name:g.name,phone:g.phone,side:g.side,tier:TIERS[g.tier][0],age:age(g),from:from(g),stay:STAY[g.stay]||STAY.unknown,email:g.email,status:RSVP[g.status]};for(const c of CITY)v[c]=g.stay==='yes'&&g.stays[c].on?g.stays[c].days||'TBD':'';return v};
+/* what was typed or pasted -> the planner's own wording; null means it can't be understood */
+const like=(s,list)=>list.find(x=>norm(x)===s)||list.find(x=>norm(x).startsWith(s))||null;
+function clean(k,raw,v){const t=tidy(String(raw??'')),s=norm(t);if(!s)return'';
+ if(k==='name')return t.slice(0,100);
+ if(k==='side')return like(s.replace(/['’]s( side)?$/,''),PICK.side)||(/bride/.test(s)?'Shreya':/groom/.test(s)?'Varun':null);
+ if(k==='tier')return like(s,PICK.tier)||(/squad|core|full|all/.test(s)?PICK.tier[0]:/crew|wedding/.test(s)?PICK.tier[1]:/buffet|reception/.test(s)?PICK.tier[2]:null);
+ if(k==='age'){if(/^\d+(\.\d+)?$/.test(s))return+s<5?AGE.infant[0]:+s>75?AGE.senior[0]:'';return/^<|infant|baby|toddler|under/.test(s)?AGE.infant[0]:/^>|senior|elder|over/.test(s)?AGE.senior[0]:/^(adult|no|-)$/.test(s)?'':null}
+ if(k==='from'){if(/^(us|u\.s\.a?\.?|united states.*|america)$/.test(s))return'USA';if(/^(unknown|other)$/.test(s))return'';return PICK.from.find(x=>norm(x)===s)||t.slice(0,100)}
+ if(k==='stay')return/^(y|yes|true)$/.test(s)?STAY.yes:/^(n|no|false|none)$/.test(s)?STAY.no:/^(unknown|tbd|\?|maybe)$/.test(s)?STAY.unknown:like(s,PICK.stay);
+ if(k==='Pune'||k==='Mumbai'){if(s==='tbd'||s==='yes')return'TBD';const n=s.match(/^(\d{1,3})( (day|night)s?)?$/);return n?+n[1]?String(Math.min(365,+n[1])):'':/^(no|-)$/.test(s)?'':null}
+ if(k==='phone'){let d=t.replace(/^'/,'').replace(/^00/,'+');const b=d.replace(/\D/g,'');if(/[a-z]/i.test(d))return null;if(!d.startsWith('+')&&(b.length===12&&b.startsWith('91')||b.length===11&&b.startsWith('1')))d='+'+(b.length===12?'91 '+b.slice(2):'1 '+b.slice(1));return joinPhone(/^(USA|Canada)$/.test(v.from)?'+1':'+91',d)}
+ if(k==='email')return/^\S+@\S+\.\S+$/.test(t)?t:null;
+ if(k==='status')return/^(y|yes|coming|accepted)$/.test(s)?RSVP[2]:/^(n|no)$/.test(s)?RSVP[3]:like(s,RSVP);
+ return t}
+function setCell(r,k,raw){const was=r.v[k]||'',x=clean(k,raw,r.v);if(x===null){r.v[k]=tidy(String(raw));r.bad[k]=1;return}
+ r.v[k]=x;delete r.bad[k];
+ if((k==='Pune'||k==='Mumbai')&&x)r.v.stay=STAY.yes;
+ if(k==='stay'&&x!==STAY.yes)r.v.Pune=r.v.Mumbai='';
+ if(k==='stay'&&x===STAY.yes&&!r.v.Pune&&!r.v.Mumbai&&r.v.tier===PICK.tier[0])Object.assign(r.v,DAYS);
+ if(k==='tier'&&x!==was)squad(r)}
+const squad=r=>{const std=r.v.stay===STAY.yes&&r.v.Pune===DAYS.Pune&&r.v.Mumbai===DAYS.Mumbai;if(r.v.tier===PICK.tier[0]){if(!r.v.stay||r.v.stay===STAY.unknown){r.v.stay=STAY.yes;Object.assign(r.v,DAYS)}}else if(std){r.v.stay=STAY.unknown;r.v.Pune=r.v.Mumbai=''}};
+/* a new name takes its side and category from the row above, so usually only the name is typed */
+function settle(){rows.forEach((r,i)=>{if(!r.v.name)return;if(!r.id)r.id=uid();const up=rows[i-1]?.v.name?rows[i-1].v:null,l=last(),had=r.v.stay||r.v.Pune||r.v.Mumbai;
+  r.v.side||=up?.side||PICK.side.find((x,j)=>rows.slice(0,i).findLast(q=>q.v.name)?.v.side===x)||l.side;
+  if(!r.v.tier){r.v.tier=up?.tier||rows.slice(0,i).findLast(q=>q.v.name)?.v.tier||PICK.tier[l.tier]}
+  if(!had){r.v.stay=STAY.unknown;squad(r)}r.v.stay||=STAY.unknown;r.v.status||=RSVP[0]});
+ while(rows.length<40||rows.slice(-15).some(filled))rows.push(empty0())}
+function blocks(){const out=[];let b=null;rows.forEach((r,i)=>{if(!filled(r)){b=null;return}if(!b)out.push(b=[]);b.push(r)});return out}
+function nameFamilies(){const bl=blocks().map(b=>b.filter(r=>r.v.name)).filter(b=>b.length),used=new Set,all=bl.flat();
+ const free=s=>!used.has(norm(s)),take=(b,s,auto)=>{used.add(norm(s));for(const r of b){r.group=s;r.auto=auto}};
+ const rest=[];
+ for(const b of bl){const f=b.find(r=>r.fam)?.fam;if(f&&free(f)){take(b,f,false);for(const r of b)r.fam=f}else{for(const r of b)r.fam='';rest.push(b)}}
+ const parts=b=>{const w=b[0].v.name.split(' ');return[w[0],w.length>1?w.at(-1):'']},pre=(l,i)=>l[0].toUpperCase()+l.slice(1,i);
+ /* first keep names that still fit, so an earlier family is never renamed by a later one */
+ const todo=[];for(const b of rest){if(b.length<2){for(const r of b){r.group='';r.auto=true}continue}
+  const g=b[0].group||'',[f,l]=parts(b),fits=b.length>2?[`${f}’s Family`,...[...l].map((_,i)=>`${f} ${pre(l,i+1)}’s Family`)].includes(g)&&(!l||g!==`${f}’s Family`):g===b.map(r=>r.v.name.split(' ')[0]).join(' & ')||g===b.map(r=>r.v.name).join(' & ');
+  if(fits&&free(g))take(b,g,true);else todo.push(b)}
+ for(const b of todo){const[f,l]=parts(b),num=s=>{if(free(s))return s;let k=2;while(!free(`${s} ${k}`))k++;return`${s} ${k}`};let s='';
+  if(b.length===2){s=b.map(r=>r.v.name.split(' ')[0]).join(' & ');if(!free(s))s=num(b.map(r=>r.v.name).join(' & '))}
+  else{const same=p=>all.some(r=>{if(b.includes(r)||norm(r.v.name)===norm(b[0].v.name))return false;const o=norm(r.v.name).split(' ');return o.length>1&&o[0]===norm(f)&&o.at(-1).startsWith(norm(p))});
+   for(let i=1;i<=l.length&&!s;i++){const t=`${f} ${pre(l,i)}’s Family`;if(free(t)&&!same(l.slice(0,i)))s=t}s||=num(`${l?f+' '+l:f}’s Family`)}
+  take(b,s,true)}
+ /* keep the order of the sheet */
+ const seq=rows.filter(r=>r.v.name);let lo=0;for(let i=0;i<seq.length;i++){const r=seq[i];if(r.pos==null||r.pos<=lo){const hi=seq.slice(i+1).find(q=>q.pos!=null&&q.pos>lo)?.pos;r.pos=hi?(lo+hi)/2:Math.floor(lo)+1;if(r.pos-lo<1e-6){seq.forEach((q,j)=>q.pos=j+1);break}}lo=r.pos}
+ for(const b of bl)b.forEach((r,i)=>r.ord=i)}
+function fields(r,base){const v=r.v,ok=k=>!r.bad[k],o={name:v.name,pos:r.pos,ord:r.ord,group:r.group,gauto:r.auto};
+ if(ok('side'))o.side=v.side;if(ok('tier'))o.tier=Math.max(0,PICK.tier.indexOf(v.tier));if(ok('phone'))o.phone=v.phone||'';if(ok('email'))o.email=v.email||'';
+ if(ok('age')){o.infant=v.age===AGE.infant[0];o.senior=v.age===AGE.senior[0]}if(ok('status'))o.status=Math.max(0,RSVP.indexOf(v.status));
+ if(ok('from')){const f=v.from||'';o.origin=!f?'':PICK.from.includes(f)?f:'Other';o.other=o.origin==='Other'?f:''}
+ if(ok('stay')&&ok('Pune')&&ok('Mumbai')){o.stay=Object.keys(STAY).find(k=>STAY[k]===v.stay)||'unknown';o.stays=noStay();if(o.stay==='yes')for(const c of CITY)if(v[c])o.stays[c]={on:true,days:v[c]==='TBD'?'':v[c],booked:!!base?.stays[c].on&&base.stays[c].booked}}
+ return o}
+const say=t=>{const e=$('sh-state');if(e)e.textContent=t};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const flat=s=>CITY.map(c=>[s[c].on,s[c].days,s[c].booked]);
+function save(now){clearTimeout(queued);say('Saving…');queued=setTimeout(flush,now?0:350)}
+async function flush(){queued=0;if(busy){save();return}busy=true;clearTimeout(retry);
+ try{const fresh=[],edits=[];for(const r of rows){if(!r.v.name||!r.id)continue;const base=S.guests.find(g=>g.id===r.id);
+   if(!base){if(onServer.has(r.id)&&!dead.has(r.id))continue;fresh.push([r.id,{...blank.guests(),solo:false,...fields(r)}]);continue}
+   const f=fields(r,base),d=Object.fromEntries(Object.entries(f).filter(([k,x])=>k==='stays'?!same(flat(x),flat(base.stays)):!same(x,base[k])));if(Object.keys(d).length)edits.push([r.id,d])}
+  if(fresh.length){await db.bulk('guests',fresh.map(([id,d])=>[id,clone(d)]));for(const[id]of fresh){dead.delete(id);onServer.add(id)}}
+  for(let i=0;i<edits.length;i+=6)await Promise.all(edits.slice(i,i+6).map(([id,d])=>put('guests',id,d)));
+  const out=[...gone].filter(id=>S.guests.some(g=>g.id===id));if(out.length)await db.wipe('guests',out);for(const id of out.concat([...gone].filter(id=>!S.guests.some(g=>g.id===id)))){dead.add(id);gone.delete(id)}
+  const l=rows.findLast(r=>r.v.name);if(l)try{localStorage.lastGuest=JSON.stringify({side:l.v.side,tier:Math.max(0,PICK.tier.indexOf(l.v.tier))})}catch{}
+  busy=false;if(!queued){const n=rows.filter(r=>filled(r)&&(!r.v.name||Object.keys(r.bad).length)).length;say(n?`Saved, except ${pl(n,'row')} marked in red`:'Saved');follow()}}
+ catch(e){busy=false;say('Not saved yet. Trying again…');retry=setTimeout(flush,4000)}}
+addEventListener('beforeunload',e=>{if(queued||busy||/^Not saved/.test($('sh-state')?.textContent||''))e.preventDefault()});
+/* changes made on another phone or in the form */
+function load(){const l=[...S.guests].sort((a,b)=>(a.pos??1e9)-(b.pos??1e9)||(a.ord||0)-(b.ord||0)||a.name.localeCompare(b.name)),m=new Map;
+ for(const g of l){onServer.add(g.id);const k=norm(g.group)||'u:'+g.id;m.has(k)||m.set(k,[]);m.get(k).push(g)}
+ rows=[];for(const h of m.values()){if(rows.length)rows.push(empty0());rows.push(...h.map(rowOf))}settle();nameFamilies()}
+const rowOf=g=>({id:g.id,pos:g.pos??null,ord:g.ord,group:g.group,auto:g.gauto!==false,fam:g.gauto===false?g.group:'',v:cells(g),bad:{}});
+function follow(){if(!rows||busy||queued||editing)return;let hit=false;const have=new Map(rows.filter(r=>r.id).map(r=>[r.id,r])),live=new Map(S.guests.map(g=>[g.id,g]));
+ for(const[id,r]of have){const g=live.get(id);if(!g){if(onServer.has(id)&&!dead.has(id)){Object.assign(r,empty0());hit=true}continue}
+  const v=cells(g);if(COLS.some(([k])=>!r.bad[k]&&(r.v[k]||'')!==(v[k]||''))||r.group!==g.group){for(const[k]of COLS)if(!r.bad[k])r.v[k]=v[k];r.group=g.group;r.fam=g.gauto===false?g.group:'';r.pos=g.pos??r.pos;hit=true}}
+ for(const g of[...S.guests].sort((a,b)=>(a.pos??1e9)-(b.pos??1e9)))if(!have.has(g.id)){onServer.add(g.id);hit=true;const at=norm(g.group)?rows.findLastIndex(r=>r.v.name&&norm(r.group)===norm(g.group)):-1;if(at>=0)rows.splice(at+1,0,rowOf(g));else{const e=rows.findLastIndex(filled);rows.splice(e<0?0:e+2,0,rowOf(g))}}
+ if(hit){past=[];future=[];settle();paintSheet()}}
+/* every edit goes through here, so all of it can be undone */
+const snap=()=>JSON.stringify(rows);
+function change(f){const was=snap(),ids=new Set(rows.map(r=>r.id).filter(Boolean));f();for(const r of rows)if(!filled(r)&&r.id)Object.assign(r,empty0());settle();const n=drop(ids);if(snap()===was)return paintSheet();past.push(was);if(past.length>100)past.shift();future=[];nameFamilies();paintSheet();save();if(n)toast(`${pl(n,'guest')} removed`,'Undo',()=>step(past,future))}
+function drop(ids){const now=new Set(rows.map(r=>r.id));let n=0;for(const id of ids)if(!now.has(id)&&onServer.has(id)){gone.add(id);n++}for(const id of now)gone.delete(id);return n}
+function step(a,b){if(!a.length)return;const ids=new Set(rows.map(r=>r.id).filter(Boolean));b.push(snap());rows=JSON.parse(a.pop());drop(ids);nameFamilies();paintSheet();save()}
+const box4=()=>[Math.min(cur[0],anc[0]),Math.min(cur[1],anc[1]),Math.max(cur[0],anc[0]),Math.max(cur[1],anc[1])];
+const td=(r,c)=>$('sh-body')?.rows[r]?.cells[c+2];
+function paintSheet(){if(!$('sh-body'))return;const bl=new Map;blocks().forEach(b=>b.forEach((r,i)=>bl.set(r,[i,b.length])));
+ $('sh-body').innerHTML=rows.map((r,i)=>{const p=bl.get(r);return`<tr class="${p?'on':''} ${p&&p[0]===0?'first':''}" data-family="${esc(r.v.side||'')}"><th data-r="${i}">${i+1}</th><td class="fam" data-r="${i}" data-c="-1">${p&&p[0]===0&&r.group?esc(r.group):''}</td>${COLS.map(([k],c)=>{const b=r.bad[k]||k==='name'&&p&&!r.v.name;return`<td data-r="${i}" data-c="${c}" data-k="${k}" ${b?`class="oops" title="${k==='name'?'Add a name to save this row':'Not understood, so not saved'}"`:''}>${esc(r.v[k]||(k==='name'&&p?'Name?':''))}</td>`}).join('')}</tr>`}).join('');mark()}
+function mark(scroll){const b=$('sh-body');if(!b)return;b.querySelectorAll('.sel,.cur').forEach(e=>e.classList.remove('sel','cur'));const[a,c,d,e]=box4();if(a!==d||c!==e)for(let i=a;i<=d;i++)for(let j=c;j<=e;j++)td(i,j)?.classList.add('sel');const t=td(...cur);if(t){t.classList.add('cur');if(scroll)t.scrollIntoView({block:'nearest',inline:'nearest'})}
+ const n=rows.filter(r=>r.v.name).length,f=new Set(rows.filter(r=>r.v.name&&r.group).map(r=>r.group)).size;$('sh-count').textContent=`${pl(n,'guest')} · ${f} ${f===1?'group':'groups'}`}
+function go(r,c,ext){while(r>=rows.length-1&&rows.length<3000)rows.push(empty0()),paintSheet();cur=[Math.max(0,r),Math.max(0,Math.min(COLS.length-1,c))];if(!ext)anc=[...cur];mark(true)}
+function edit(text,fam){const[r]=cur,c=fam?-1:cur[1],t=td(r,c),k=fam?'fam':COLS[c][0];if(!t)return;const old=fam?rows[r].group||'':rows[r].v[k]||'';
+ t.innerHTML=`<input id="sh-in" aria-label="${fam?'Family name':COLS[c][1]}" autocomplete="off" ${PICK[k]?`list="sh-${k}"`:''}>`;const n=t.firstChild;n.value=text??old;editing={r,k,old,fam,quick:text!=null};n.focus();n.setSelectionRange(n.value.length,n.value.length)}
+function done(keep){if(!editing)return;const e=editing,v=$('sh-in').value;editing=null;if(keep&&v!==e.old)change(()=>{if(e.fam){const b=blocks().find(b=>b.includes(rows[e.r]))||[];for(const r of b)r.fam=tidy(v)}else setCell(rows[e.r],e.k,v)});else paintSheet();$('sh-grid').focus({preventScroll:true})}
+/* clipboard: the same tab-separated text Excel, Numbers and Google Sheets use */
+function tsv(t){const out=[[]];let s='',q=false;t=t.replace(/\r\n?/g,'\n').replace(/\n$/,'');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){s+='"';i++}else q=false}else s+=ch}else if(ch==='"'&&s==='')q=true;else if(ch==='\t'){out.at(-1).push(s);s=''}else if(ch==='\n'){out.at(-1).push(s);s='';out.push([])}else s+=ch}out.at(-1).push(s);return out}
+const HEAD=[['first',/^(first|given)( ?name)?$/],['last',/^(last ?name|surname|family name|last)$/],['name',/^((full|guest) ?)?names?$|^guests?$/],['phone',/phone|whats ?app|mobile|contact|cell|number/],['email',/e-?mail/],['side',/side/],['tier',/categor|invit|tier/],['age',/\bage\b/],['Pune',/pune/],['Mumbai',/mumbai|bombay/],['stay',/stay|accom|hotel/],['from',/from|city|country|origin|location/],['status',/rsvp|status|attending/]];
+function paste(text){const g=tsv(text);if(!g.length)return;const h=g.findIndex(l=>l.some(x=>x.trim())),map=h<0?[]:g[h].map(x=>HEAD.find(([,re])=>re.test(norm(x)))?.[0]||''),titled=map.some(k=>k==='name'||k==='first')&&map.filter(Boolean).length>=Math.min(2,g[h].filter(x=>x.trim()).length);
+ const[r0,c0,r1,c1]=box4();change(()=>{const need=n=>{while(rows.length<n+1)rows.push(empty0())};
+  if(titled){const body=g.slice(h+1);need(r0+body.length);body.forEach((l,i)=>{const r=rows[r0+i],o={};map.forEach((k,j)=>{if(k&&!(k in o&&!l[j]?.trim()))o[k]=l[j]||''});if('first'in o||'last'in o){if(!o.name)o.name=tidy((o.first||'')+' '+(o.last||''));delete o.first;delete o.last}if(!Object.values(o).some(x=>x.trim()))Object.assign(r,empty0(),{v:{},bad:{}});else for(const k of['from',...Object.keys(o).filter(k=>k!=='from')])if(k in o)setCell(r,k,o[k])});cur=[r0,0];anc=[r0+Math.max(0,body.length-1),COLS.length-1];return}
+  if(g.length===1&&g[0].length===1){for(let i=r0;i<=r1;i++)for(let j=c0;j<=c1;j++)setCell(rows[i],COLS[j][0],g[0][0]);return}
+  need(r0+g.length);g.forEach((l,i)=>{const r=rows[r0+i];if(c0===0&&!l.some(x=>x.trim())){Object.assign(r,empty0(),{v:{},bad:{}});return}l.forEach((x,j)=>{if(COLS[c0+j])setCell(r,COLS[c0+j][0],x)})});anc=[r0,c0];cur=[r0+g.length-1,Math.min(COLS.length-1,c0+Math.max(...g.map(l=>l.length))-1)]})}
+const copyText=()=>{const[a,c,d,e]=box4(),q=s=>/[\t\n"]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;return rows.slice(a,d+1).map(r=>COLS.slice(c,e+1).map(([k])=>q(r.v[k]||'')).join('\t')).join('\n')};
+const wipe=()=>change(()=>{const[a,c,d,e]=box4();for(let i=a;i<=d;i++){if(c===0&&e===COLS.length-1)Object.assign(rows[i],empty0(),{v:{},bad:{}});else for(let j=c;j<=e;j++){rows[i].v[COLS[j][0]]='';delete rows[i].bad[COLS[j][0]]}}});
+const addRow=()=>change(()=>{rows.splice(box4()[0],0,empty0());anc=[...(cur=[box4()[0],0])]});
+const cutRows=()=>{const[a,,d]=box4();change(()=>{rows.splice(a,d-a+1)});go(a,cur[1])};
+function openSheet(){const el=$('sheet'),on=isOn();document.body.classList.toggle('sheeting',on);if(!on){if(editing)done(true);el.hidden=true;return}
+ el.hidden=false;if(!el.firstChild){el.innerHTML=`<header><button class="quiet" data-a="shback" aria-label="Back to guests">${ic('back')}</button><div><h1>Guest sheet</h1><small>Leave one empty row between families. You can paste straight from Excel.</small></div><p><span id="sh-state" role="status"></span><span id="sh-count"></span></p><div class="bar"><button class="light" data-a="shrow">Insert row</button><button class="light" data-a="shcut">Delete row</button></div></header><div id="sh-grid" tabindex="0" role="group" aria-label="Guest sheet"><table><colgroup><col style="width:46px"><col style="width:170px">${COLS.map(c=>`<col style="width:${c[2]}px">`).join('')}</colgroup><thead><tr class="abc"><th></th><th></th>${COLS.map((c,i)=>`<th>${String.fromCharCode(65+i)}</th>`).join('')}</tr><tr><th></th><th>Family</th>${COLS.map(c=>`<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody id="sh-body"></tbody></table></div>${Object.entries(PICK).map(([k,l])=>`<datalist id="sh-${k}">${l.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`).join('')}`;wire()}
+ if(got.guests!==2){say('Loading…');return}
+ if(!rows){load();const e=rows.findLastIndex(filled);cur=[e<0?0:e+2,0];anc=[...cur];save(true)}else follow();paintSheet();mark(true);$('sh-grid').focus({preventScroll:true})}
+function wire(){const g=$('sh-grid'),at=e=>{const t=e.target.closest('[data-r]');return t&&[+t.dataset.r,t.dataset.c===undefined?null:+t.dataset.c]};
+ g.addEventListener('mousedown',e=>{if(e.target.id==='sh-in')return;const p=at(e);if(!p||e.button)return;if(editing)done(true);e.preventDefault();g.focus({preventScroll:true});if(p[1]===null){cur=[p[0],0];anc=[e.shiftKey?anc[0]:p[0],COLS.length-1];mark();return}if(p[1]<0){cur=[p[0],0];anc=[...cur];mark();return}cur=p;if(!e.shiftKey)anc=[...p];home=p[1];drag=true;mark()});
+ g.addEventListener('mouseover',e=>{const p=drag&&e.buttons&&at(e);if(p&&p[1]>=0&&p[1]!==null){cur=p;mark()}});addEventListener('mouseup',()=>drag=false);
+ g.addEventListener('dblclick',e=>{const p=at(e);if(!p||p[1]===null||e.target.id==='sh-in')return;if(p[1]<0){if(rows[p[0]].v.name){cur=[p[0],0];edit(null,true)}}else edit()});
+ g.addEventListener('focusout',e=>{if(e.target.id==='sh-in'&&editing)done(true)});
+ g.addEventListener('keydown',e=>{const k=e.key,m=e.metaKey||e.ctrlKey,[r,c]=cur;if(e.isComposing)return;
+  if(editing){if(k==='Escape'){e.preventDefault();done(false)}else if(k==='Enter'){e.preventDefault();const f=editing.fam;done(true);if(!f)go(r+1,home)}else if(k==='Tab'){e.preventDefault();done(true);go(r,c+(e.shiftKey?-1:1))}else if(editing.quick&&!PICK[editing.k]&&/^Arrow(Up|Down)$/.test(k)){e.preventDefault();done(true);go(r+(k==='ArrowUp'?-1:1),c)}return}
+  if(m&&k.toLowerCase()==='z'){e.preventDefault();e.shiftKey?step(future,past):step(past,future)}else if(m&&k.toLowerCase()==='y'){e.preventDefault();step(future,past)}
+  else if(m&&k.toLowerCase()==='a'){e.preventDefault();anc=[0,0];cur=[Math.max(0,rows.findLastIndex(filled)),COLS.length-1];mark()}
+  else if(m&&k.toLowerCase()==='d'){e.preventDefault();const[a,b,d,z]=box4();change(()=>{for(let i=a+1;i<=d;i++)for(let j=b;j<=z;j++)setCell(rows[i],COLS[j][0],rows[a].v[COLS[j][0]]||'')})}
+  else if(/^Arrow/.test(k)){e.preventDefault();const dy=k==='ArrowDown'?1:k==='ArrowUp'?-1:0,dx=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0;if(m&&dy){let i=r;const last=rows.findLastIndex(filled);i=dy>0?Math.max(last,0):0;go(i,c,e.shiftKey)}else go(r+dy,m&&dx?(dx>0?COLS.length-1:0):c+dx,e.shiftKey);if(!e.shiftKey)home=cur[1]}
+  else if(k==='Tab'){if(e.shiftKey?c===0:c===COLS.length-1)return;e.preventDefault();go(r,c+(e.shiftKey?-1:1))}
+  else if(k==='Enter'){e.preventDefault();go(r+(e.shiftKey?-1:1),home)}else if(k==='F2'){e.preventDefault();edit()}
+  else if(k==='Delete'||k==='Backspace'){e.preventDefault();wipe()}else if((k.length===1||k==='Dead'||k==='Process'||k==='Unidentified')&&!m){anc=[...cur];mark();edit('')/* the key itself then lands in the open cell */}});
+ const clip=f=>e=>{if(!isOn()||editing||!g.contains(document.activeElement))return;e.preventDefault();f(e)};
+ document.addEventListener('copy',clip(e=>e.clipboardData.setData('text/plain',copyText())));document.addEventListener('cut',clip(e=>{e.clipboardData.setData('text/plain',copyText());wipe()}));document.addEventListener('paste',clip(e=>paste(e.clipboardData.getData('text/plain'))))}
+addEventListener('hashchange',openSheet);
+async function submit(){if(saving||!kind)return;$('dlg').querySelectorAll('.err').forEach(e=>e.hidden=true);$('dlg').querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));
+ const o=clone(D),b=[];let crowd=[],tel={};o.name=o.name.trim().replace(/\s+/g,' ');if(!o.name)b.push(fail('name','Add a name first.'));
+ if(kind==='guests'){o.group=o.group.trim().replace(/\s+/g,' ');o.other=o.origin==='Other'?o.other.trim():'';if(o.origin==='Other'&&!o.other)b.push(fail('other','Which city or country?'));
+  let n=o.num.trim();if(n){n=n.startsWith('+')?n:o.cc+' '+n.replace(/^0+/,'');const d=n.replace(/\D/g,'');if(/[^\d\s()+.-]/.test(n)||d.length<7||d.length>15)b.push(fail('num','That number doesn’t look right. Check the digits.'))}o.phone=n;delete o.more;delete o.auto;delete o.own;delete o.key;for(const[i,x]of o.nums.entries()){if(!callable().some(p=>p.k===x.who))continue;const v=joinPhone(x.cc,x.num);if(v===null)b.push(fail('nm-'+i,'That number doesn’t look right. Check the digits.'));else tel[x.who]=v}delete o.nums;(o.extra||[]).forEach((p,i)=>p.phone=tel[i]||'');for(const p of o.extra||[])p.name=tidy(p.name);crowd=[o,...(o.extra||[]).filter(p=>p.name)];delete o.extra;if(crowd.length>1)o.solo=false;delete o.cc;delete o.num;
+  o.email=o.email.trim();if(o.email&&!/^\S+@\S+\.\S+$/.test(o.email))b.push(fail('email','That email doesn’t look right.'));
+  if(o.stay!=='yes')o.stays=noStay();else for(const c of CITY)if(!o.stays[c].on)o.stays[c]=noStay()[c]}
+ if(kind==='event'){if(!o.date)b.push(fail('date','Pick a date.'));if(!o.time)b.push(fail('time','Add a start time.'))}
+ if(kind==='item'){o.price=o.price.replace(/[,\s₹]/g,'');if(o.price&&!/^\d+(\.\d{1,2})?$/.test(o.price))b.push(fail('price','Use numbers only, like 12,500.'))}
+ if(b.length){$(b[0]).focus();return}
+ const id=o.id||(D.key||=uid()),c=coll[kind],k=kind;let data=o;if(o.id){const was=[...G(),...S.entries,...S.tasks].find(x=>x.id===id);data=Object.fromEntries(Object.entries(o).filter(([k,v])=>k!=='id'&&JSON.stringify(v)!==JSON.stringify(was?.[k])))}
+ const bs=[...$('dlg').querySelectorAll('.df button')];saving=true;bs.forEach(b=>b.disabled=true);
+ try{if(k==='guests'){if(!o.id){data.pos=nextPos();data.gauto=!D.own}else if(D.own&&data.group!==undefined)data.gauto=false}if(!o.id||Object.keys(data).length)await put(c,id,data,!o.id);for(let i=1;i<crowd.length;i++)await put(c,id+'-'+i,{...o,pos:o.pos+i/100,name:crowd[i].name,infant:crowd[i].infant,senior:crowd[i].senior,ord:i,phone:crowd[i].phone,email:''},true);if(o.id&&k==='guests')for(const[w,p]of Object.entries(tel))if(G().find(g=>g.id===w)?.phone!==p)await put(c,w,{phone:p});if(k==='guests'&&!demo)try{localStorage.lastGuest=JSON.stringify({side:o.side,tier:o.tier})}catch{}if(k==='guests'&&!o.id&&!filtered().some(g=>g.id===id)&&G().some(g=>g.id===id)){reset();render()}saving=false;if(k==='event'){dayPick=o.fn;render()}
+  shut();const said=k==='guests'&&crowd.length>1?`${crowd.length} guests saved`:o.name+' saved';if(o.id||demo)toast(said);else toast(said,'Add another',()=>form(k,blank[k]()))}
+ catch(e){saving=false;bs.forEach(b=>b.disabled=false);$('ferr').textContent=why(e);$('ferr').hidden=false;$('ferr').scrollIntoView({block:'center'})}}
+function shut(){D=null;$('dlg').close();$('dlg').innerHTML='';$('dlg').className='';hot()}
+function leave(){if(saving)return;const dirty=$('dlg').querySelector('form')&&D&&JSON.stringify(D)!==orig,d=D,k=kind,o=orig;shut();if(dirty)toast('Changes discarded','Undo',()=>{kind=k;D=d;months={};paint();orig=o})}
+
+function detail(g){D=clone(g);kind='';show(`${head(g.name)}<div class="detailhead"><i>${ini(g.name)}</i><div>${TIERS[g.tier][0]}<small class="familyname">${esc(g.side)}’s side</small></div></div><dl><dt>Family group</dt><dd>${esc(g.group||'Not set')}</dd>${age(g)?`<dt>Age</dt><dd>${esc(age(g))}</dd>`:''}${g.solo?'<dt>Room</dt><dd>Separate room</dd>':''}<dt>Travelling from</dt><dd>${esc(from(g)||'Unknown')}</dd><dt>Stay</dt><dd>${esc(stayTxt(g))}</dd></dl><details><summary>Arrival in India</summary><p>${esc([nice(g.arriveDate),g.arriveTime&&clock(g.arriveTime)+' IST'].filter(Boolean).join(' at ')||'Arrival to confirm')}<br>${esc(g.airport||'Airport to confirm')}</p></details><dl><dt>WhatsApp</dt><dd>${esc(g.phone||'Not added')}</dd><dt>Email</dt><dd>${esc(g.email||'Not added')}</dd></dl><button class="secondary" data-a="edit" data-v="${esc(g.id)}">Edit guest</button><div class="gl det">${menu('status','RSVP',RSVP.map((r,i)=>[i,r]))}</div>${g.infant?'':`<button class="wide" data-a="send" data-v="${esc(g.id)}">${ic('send')}Prepare RSVP request</button>`}`);fam(g.side)}
+function send(g){D=clone(g);kind='';
+ const m=`Hi ${g.name}! We’d love to have you at ${['Haldi, Mehendi and our wedding in Pune, followed by our reception in Mumbai','our wedding in Pune and reception in Mumbai','our reception in Mumbai'][g.tier]} in December 2027. Exact dates and venues will follow. Could you let us know if you can join us and where you’ll be travelling from? ${g.tier===2?'Will you need accommodation in Mumbai? If so, for how many days?':'Will you need accommodation in Pune, Mumbai or both? Please let us know how many days in each city.'}\n\nWith love,\nShreya & Varun`;
+ show(`${head('RSVP request','open')}<p>${esc(g.name)} · ${TIERS[g.tier][0]}</p><textarea id="msg" aria-label="Invitation">${esc(m)}</textarea><div class="grid">${g.phone?`<a id="wa" target="_blank" rel="noopener">${ic('chat')}WhatsApp</a>`:`<button disabled>${ic('chat')}WhatsApp</button>`}${g.email?`<a id="em">${ic('mail')}Email</a>`:`<button disabled>${ic('mail')}Email</button>`}</div><button class="link" data-a="copy">${ic('copy')}<span>Copy message</span></button><small>Send in your app, then mark sent here. Record replies manually. Add missing contact details to enable a channel.</small>${g.status<2?'<button class="wide" data-a="sent">Mark as sent</button>':''}`);fam(g.side);links()}
+function links(){const t=encodeURIComponent($('msg').value);if($('wa'))$('wa').href='https://wa.me/'+D.phone.replace(/\D/g,'')+'?text='+t;if($('em'))$('em').href='mailto:'+encodeURIComponent(D.email).replace('%40','@')+'?subject=Wedding%20RSVP&body='+t}
+
+/* events */
+const reset=()=>Object.assign(F,{q:'',side:'',tier:-1,rsvp:0,sub:-1,stay:'',find:false,panel:false});
+const sample=()=>[['Aditi Rao','Rao family',0,'Mumbai','yes',{Pune:'2'},2],['Arjun Shah','',1,'Pune','no',{},1],['Diya Patel','College friends',2,'USA','yes',{Mumbai:'3'},0],['Kabir Mehta','',0,'Other','unknown',{},3],['Mira Joshi','College friends',1,'Canada','yes',{Pune:'1',Mumbai:'1'},2],['Neha Desai','',2,'Mumbai','unknown',{},0]].map(([name,group,tier,origin,stay,d,status],i)=>({...blank.guests(),id:'demo'+i,name,group,tier,origin,other:origin==='Other'?'London':'',stay,status,side:i%2?'Varun':'Shreya',stays:Object.fromEntries(CITY.map(c=>[c,{on:!!d[c],days:d[c]||'',booked:false}]))}));
+const A={
+bell(){location.hash=view==='reminders'?'guests':'reminders'},panel(){F.panel=!F.panel;render()},pick(v){if(!D)return;const id=D.id;D.status=+v;quick(put('guests',id,{status:+v}).then(()=>shut()))},find(){const o=!F.find;reset();F.find=o;render();$('q')?.focus()},plan(){F.rooms=!F.rooms;render()},
+unside(){F.side='';render()},unstay(){F.stay='';render()},rsvp(v){F.rsvp=+v;F.sub=-1;render()},sub(v){F.sub=F.sub===+v?-1:+v;render()},tier(v){F.tier=F.tier===+v?-1:+v;render()},side(v){F.side=F.side===v?'':v;render();if(F.side)$('lh')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})},stay(v){const n=F.stay===v?'':v;reset();F.rooms=false;F.stay=n;render()},needs(){F.stay=F.stay==='needs'?'':'needs';render()},done(){F.done=!F.done;render()},reset(){reset();render()},
+sample(){reset();demo=sample();render()},exit(){demo=null;reset();render()},
+add(v){form(v,blank[v]())},edit(v,b){const k=b.dataset.k||'guests',x=(k==='guests'?G():S[coll[k]]).find(x=>x.id===v);x&&form(k,x)},open(v){const g=G().find(g=>g.id===v);g&&detail(g)},send(v){const g=G().find(g=>g.id===v);g&&send(g)},
+close:leave,pickday:pickDay,fnday(v){dayPick=v;shut();render();scrollTo(0,0);$('pickday').focus({preventScroll:true})},opensheet(){location.hash='sheet'},shback(){location.hash='guests'},shrow:addRow,shcut:cutRows,phone:fromPhone,xadd:addPicked,addnum(){const p=callable().find(p=>!D.nums.some(n=>n.who===p.k));if(!p)return;D.nums.push({who:p.k,cc:D.cc,num:''});numbers();$('nm-'+(D.nums.length-1)).focus();hot()},more(){D.more=true;$('more').hidden=false;$('moreb').remove();$('origin').focus();hot()},arr(v,b){const o=$('arr').hidden;$('arr').hidden=!o;b.setAttribute('aria-expanded',o)},cal(k){redate(k,$(k).getAttribute('aria-expanded')!=='true')},mon(k,b){const m=months[k],d=new Date(m[0],m[1]+ +b.dataset.n,1);months[k]=[d.getFullYear(),d.getMonth()];const n=b.dataset.n;redate(k,true);$('d-'+k).querySelector(`[data-n="${n}"]`).focus()},day(v,b){const k=b.dataset.k;D[k]=v;delete months[k];redate(k,false);$(k).focus();hot()},
+step(c,b){const n=Math.max(0,Math.min(365,(+D.stays[c].days||0)+ +b.dataset.n));D.stays[c].days=n?String(n):'';D.auto=false;$('days-'+c).value=D.stays[c].days;hot()},grp(v){D.own=true;D.group=v;$('group').value=v;sync();$('side-'+D.side).focus();hot()},air(v){D.airport=v;$('airport').value=v;hot()},
+tick(v){const e=S.entries.find(e=>e.id===v);quick(put('entries',v,{done:!e.done}))},tdone(v){const e=S.tasks.find(e=>e.id===v);quick(put('tasks',v,{done:!e.done}))},
+async remove(){const c=coll[kind],id=D.id,was=(c==='guests'?demo||S.guests:S[c]).find(x=>x.id===id);try{await del(c,id);shut();toast(was.name+' removed','Undo',()=>quick(put(c,id,was,true)))}catch(e){$('ferr').textContent=why(e);$('ferr').hidden=false}},
+book(v,b){const c=b.dataset.c,ids=v.split(','),set=on=>Promise.all(ids.map(id=>put('guests',id,demo?{stays:{...G().find(g=>g.id===id).stays,[c]:{...G().find(g=>g.id===id).stays[c],booked:on}}}:{stays:{[c]:{booked:on}}})));quick(set(true).then(()=>toast('Room in '+c+' marked booked','Undo',()=>quick(set(false)))))},
+async copy(b,el){try{await navigator.clipboard.writeText($('msg').value);el.lastChild.textContent='Copied'}catch{$('msg').select();el.lastChild.textContent='Press copy on your keyboard'}},
+async sent(){const n=D.name;try{await put('guests',D.id,{status:1});shut();toast(n+' marked as sent')}catch(e){toast(why(e))}}};
+document.addEventListener('click',e=>{if(e.target===$('dlg'))return leave();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
+$('dlg').addEventListener('cancel',e=>{e.preventDefault();leave()});
+$('dlg').addEventListener('submit',e=>{e.preventDefault();submit()});
+$('dlg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.r input')){e.preventDefault();const n=[...$('dlg').querySelectorAll('.name input')],i=n.indexOf(e.target);if(i>=0&&n[i+1]&&e.target.value.trim())n[i+1].focus();else submit()}});
+$('vcf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)review(vcards(await f.text()))});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.pick){X[t.dataset.pick].on=t.checked;tick();return}if(t.id==='q'){F.q=t.value;if(!e.isComposing)render();return}if(t.id==='msg')return links();if(D?.nums&&t.dataset.nk){const i=t.dataset.ni;D.nums[i][t.dataset.nk]=t.value;$('e-nm-'+i).hidden=true;$('w-nm-'+i).classList.remove('bad');if(t.dataset.nk==='who')numbers();hot();return}if(D?.extra&&(t.dataset.x||t.dataset.xi)){if(t.dataset.x)D.extra[t.dataset.x].name=t.value;else{const p=D.extra[t.dataset.xi],k=t.dataset.k,no=k==='infant'?'senior':'infant';p[k]=t.checked;if(t.checked){p[no]=false;$(no+'-'+t.dataset.xi).checked=false}}sync();hot();return}const f=t.dataset.f;if(!f||!D)return;if(f==='group')D.own=true;if((f==='infant'||f==='senior')&&t.checked){const no=f==='infant'?'senior':'infant';D[no]=false;if($(no))$(no).checked=false}
+ const v=t.type==='checkbox'?t.checked:f==='tier'||f==='status'?+t.value:t.value,m=f.match(/^(on|days|booked)-(.+)$/);if(m)D.stays[m[2]][m[1]]=v;else D[f]=v;
+ if(!kind){if(f==='status'){quick(put('guests',D.id,{status:v}))}return}
+ if(f==='fn')moveEvent();
+ if(f==='origin'){if(!D.num){const c={USA:'+1',Canada:'+1',Mumbai:'+91',Pune:'+91'}[v];if(c){D.cc=c;$('cc').value=c}}if(v==='Other'){sync();$('other').focus()}}
+ if(f==='stay'&&v==='yes'&&D.tier===2&&!CITY.some(c=>D.stays[c].on)){D.stays.Mumbai.on=true;$('on-Mumbai').checked=true}
+ if(f==='stay'||m)D.auto=false;if(f==='tier'){autoStay();$('stay').value=D.stay;for(const c of CITY){$('on-'+c).checked=D.stays[c].on;$('booked-'+c).checked=D.stays[c].booked;$('days-'+c).value=D.stays[c].days}}
+ if(m&&m[1]==='on'&&v&&D.tier===0&&!D.stays[m[2]].days){D.stays[m[2]].days=DAYS[m[2]];$('days-'+m[2]).value=DAYS[m[2]]}
+ if(f==='price'){const raw=t.value.replace(/,/g,'');if(/^\d{1,9}(\.\d{0,2})?$/.test(raw)){const [a,b]=raw.split('.'),end=t.value.length-t.selectionStart;t.value=Number(a).toLocaleString('en-IN')+(b!==undefined?'.'+b:'');t.setSelectionRange(t.value.length-end,t.value.length-end)}D.price=t.value.replace(/,/g,'')}
+ const er=$('e-'+f);if(er&&!er.hidden){er.hidden=true;$('w-'+f)?.classList.remove('bad')}sync();hot()});
+const route=()=>{const h=location.hash.slice(1);if(h!=='itinerary')dayPick=null;view=['itinerary','shopping','reminders'].includes(h)?h:'guests';render();scrollTo(0,0)};
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>{if(view==='guests')e.detail.setRows('.list',G().map(g=>({Name:g.name,Side:g.side,Category:TIERS[g.tier][0],'Family group':g.group,'Age':age(g),'Separate room':g.solo?'Yes':'',From:from(g),Stay:stayTxt(g),WhatsApp:g.phone,Email:g.email,RSVP:RSVP[g.status]})))});
+/* old or partial rows still load */
+const fix={guests:g=>{const s=noStay();for(const c of CITY)Object.assign(s[c],g.stays?.[c]);const o={...blank.guests(),side:'Shreya',...g,stays:s};for(const k of['name','group','other','origin','phone','email','airport','arriveDate','arriveTime'])o[k]=String(o[k]??'');o.tier=TIERS[o.tier]?+o.tier:0;if(o.tier===0&&o.stay==='yes')for(const c of CITY)if(s[c].on&&!s[c].days)s[c].days=DAYS[c];o.status=RSVP[o.status]?+o.status:0;return o},entries:e=>({fn:FUN.some(x=>x[0]===e.fn)?e.fn:guessDay(e.name||''),name:'',date:'',time:'',place:'',price:'',notes:'',done:false,...e}),tasks:t=>({name:'',due:today(),owner:'Both',done:false,...t})};
+async function start(d){route();if(d?.D){kind=d.kind;D=d.D;paint();orig=d.orig}
+ db=await(window.claude?.use?.('db')??null);const slow=setTimeout(()=>{if(mode==='load'){mode='slow';render()}},10000);if(!db){clearTimeout(slow);mode='off';return render()}
+ for(const c of Object.keys(S))db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>fix[c]({...clone(d.data()),id:d.id}));if(!s.metadata.fromCache||s.docs.length)got[c]=1;if(!s.metadata.fromCache){got[c]=2;if(Object.keys(S).every(c=>got[c]===2)){clearTimeout(slow);mode='ok'}}render();if(isOn()){if(rows)follow();else openSheet()}},()=>{clearTimeout(slow);mode='off';render()})}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
