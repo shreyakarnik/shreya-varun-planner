@@ -1,6 +1,6 @@
--- Shreya & Varun wedding planner: storage without logins.
--- Paste all of this into the Supabase SQL Editor and run it. The result at the bottom is your family link.
--- Anyone with that link can see and edit everything, so keep it in the family and never put it on GitHub.
+-- Varun & Shreya wedding planner: storage without logins.
+-- Paste all of this into the Supabase SQL Editor and run it. The result at the bottom is a temporary password.
+-- Anyone with the password can see and edit everything, so keep it in the family and never put it on GitHub.
 
 create table if not exists public.planner_code (
   only_one boolean primary key default true check (only_one),
@@ -19,7 +19,7 @@ alter table public.planner_docs add constraint planner_docs_collection_check che
 alter table public.planner_code enable row level security;
 alter table public.planner_docs enable row level security;
 
--- Did this visitor arrive with the family link's code?
+-- Did this visitor give the family password?
 create or replace function public.planner_ok() returns boolean
 language sql stable security definer set search_path = ''
 as $$ select exists (select 1 from public.planner_code where code = (nullif(current_setting('request.headers', true), '')::json ->> 'x-planner-code')) $$;
@@ -61,7 +61,6 @@ grant execute on function public.planner_ok(), public.planner_merge(jsonb, jsonb
 
 insert into public.planner_code default values on conflict do nothing;
 
--- If the link ever gets out, run just this line, then the last one, to get a new link and stop the old one:
--- update public.planner_code set code = replace(gen_random_uuid()::text, '-', '');
-
-select 'https://shreyakarnik.github.io/shreya-varun-planner/#k=' || code as family_link from public.planner_code;
+-- To set or change the password: Table Editor > planner_code > double-click the value under "code", type the new password, save.
+-- Everyone will be asked for the new one. Never write the real password in this file.
+select code as password_for_now from public.planner_code;

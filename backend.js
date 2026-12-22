@@ -1,4 +1,4 @@
-/* Saving. The page talks to a private Supabase database, which only answers when it is sent the code from the family link. */
+/* Saving. The page talks to a private Supabase database, which only answers when it is sent the family password. */
 (() => {
 const { url = '', key = '' } = window.PLANNER || {}, base = url.replace(/\/+$/, ''), SK = 'planner-code';
 const store = { get: () => { try { return localStorage.getItem(SK) || '' } catch { return '' } }, set: v => { try { v ? localStorage.setItem(SK, v) : localStorage.removeItem(SK) } catch {} } };
@@ -18,7 +18,7 @@ async function pull() {
   for (let from = 0; ; from += 1000) { const l = await api(`planner_docs?select=collection,id,data&order=collection,id&limit=1000&offset=${from}`); for (const d of l) m.set(d.collection + '/' + d.id, d.data); if (l.length < 1000) break }
   if (start === edits) { const first = !loaded; docs = m; loaded = true; emit(first) } else if (!loaded) return pull() /* a save happened meanwhile: the next check picks everything up */
 }
-const loop = () => { clearTimeout(timer); if (!document.hidden && code) pull().catch(() => {}).finally(() => { clearTimeout(timer); timer = setTimeout(loop, loaded ? 10000 : 2000) }) };
+const loop = () => { clearTimeout(timer); if ((!document.hidden || !loaded) && code) pull().catch(() => {}).finally(() => { clearTimeout(timer); timer = setTimeout(loop, loaded ? 10000 : 2000) }) };
 document.addEventListener('visibilitychange', loop); addEventListener('online', loop);
 const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && o[k] && typeof o[k] === 'object' ? merge(o[k], b[k]) : b[k]; return o };
 const saved = (p, v) => { edits++; v ? docs.set(p, v) : docs.delete(p); emit() };
@@ -35,15 +35,15 @@ const db = {
     edits++; for (const [id, v] of part) docs.set(c + '/' + id, v); emit() } },
   collection: c => ({ onSnapshot: f => { subs.push([c, f]); clearTimeout(waiting); waiting = setTimeout(() => loaded ? emit(true) : loop(), 0); return () => {} } })
 };
-/* no logins: the family link carries the code, and this device remembers it */
+/* no logins: one password for the family, and this device remembers it */
 const check = async c => { const was = code; code = c; try { return await api('rpc/planner_ok', { method: 'POST', body: '{}' }) === true } catch (e) { code = was; throw e } };
 function gate(msg) { return new Promise(done => {
   const d = document.createElement('dialog'); d.id = 'gate'; d.setAttribute('aria-labelledby', 'gt');
-  d.innerHTML = `<form><img src="img/logo.svg" alt="" width="52" height="52"><h1 id="gt">Shreya &amp; Varun</h1>${base && key ? `<label><span>Paste the family link</span><input name="link" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><p role="alert"></p><button class="wide">Open planner</button>` : '<p role="alert">Not connected yet. Add your Supabase details to config.js.</p>'}</form>`;
+  d.innerHTML = `<form><img src="img/logo.svg" alt="" width="52" height="52"><h1 id="gt">Varun &amp; Shreya</h1>${base && key ? `<label><span>Password</span><input name="pass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required></label><p role="alert"></p><button class="wide">Open planner</button>` : '<p role="alert">Not connected yet. Add your Supabase details to config.js.</p>'}</form>`;
   document.body.append(d); d.addEventListener('cancel', e => e.preventDefault()); d.showModal();
   const f = d.firstChild, p = f.querySelector('p'), b = f.querySelector('button'); if (msg) p.textContent = msg;
   f.addEventListener('submit', async e => { e.preventDefault(); if (!b) return; p.textContent = ''; b.disabled = true;
-    try { const c = codeIn(f.link.value) || f.link.value.trim(); if (/^[\w-]{16,}$/.test(c) && await check(c)) { store.set(c); d.close(); d.remove(); return done() } p.textContent = 'That isn\u2019t the family link. Check it and try again.' }
+    try { const c = f.pass.value.trim(); if (/^[\x20-\x7e]+$/.test(c) && await check(c)) { store.set(c); d.close(); d.remove(); return done() } p.textContent = 'That password isn\u2019t right. Try again.'; f.pass.select() }
     catch { p.textContent = 'Can\u2019t reach the planner. Check your connection.' } b.disabled = false }) }) }
 /* who is using this device: asked once, kept here and in the shared list so reminders can be set per person later */
 const NK = 'planner-name', me = () => { try { return localStorage.getItem(NK) || '' } catch { return '' } }; let mine = me();
@@ -53,14 +53,14 @@ function askName(again) { return new Promise(done => {
   d.innerHTML = `<form><img src="img/logo.svg" alt="" width="52" height="52"><h1 id="gt">What\u2019s your name?</h1><label><span>First name</span><input name="who" autocomplete="given-name" autocapitalize="words" maxlength="40" required></label><p></p><button class="wide">Continue</button></form>`;
   document.body.append(d); if (!again) d.addEventListener('cancel', e => e.preventDefault()); d.addEventListener('close', () => { d.remove(); done() }); d.showModal();
   const f = d.firstChild; f.who.value = mine;
-  f.addEventListener('submit', e => { e.preventDefault(); const n = f.who.value.trim().replace(/\s+/g, ' '); if (!n) { f.who.value = ''; return f.who.focus() } mine = n; try { localStorage.setItem(NK, n) } catch {} tellAll(); d.close() }) }) }
+  f.addEventListener('submit', e => { e.preventDefault(); const n = f.who.value.trim().replace(/\s+/g, ' '); if (!n) { f.who.value = ''; return f.who.focus() } mine = n; try { localStorage.setItem(NK, n) } catch {} tellAll(); d.close(); d.remove(); done() }) }) }
 const ready = async () => {
   if (!base || !key || !code) await gate('');
-  else for (;;) { try { if (await check(code)) store.set(code); else { store.set(''); await gate('This link no longer works. Ask Shreya for the new one.') } break } catch { await new Promise(r => setTimeout(r, 3000)) } }
+  else for (;;) { try { if (await check(code)) store.set(code); else { store.set(''); await gate('The password has changed. Enter the new one.') } break } catch { await new Promise(r => setTimeout(r, 3000)) } }
   if (mine) tellAll(); else await askName();
   const y = document.getElementById('you'), greet = () => { y.textContent = `You\u2019re ${mine}. Change name` }; y.hidden = false; greet(); y.onclick = async () => { await askName(true); greet() };
   const o = document.getElementById('out'); o.hidden = false;
-  o.onclick = async () => { const l = location.origin + location.pathname + '#k=' + code; try { await navigator.clipboard.writeText(l); o.textContent = 'Family link copied' } catch { prompt('Family link', l) } setTimeout(() => o.textContent = 'Copy family link', 2500) } };
+  o.onclick = async () => { const l = location.origin + location.pathname; try { await navigator.clipboard.writeText(l); o.textContent = 'Website link copied' } catch { prompt('Website link', l) } setTimeout(() => o.textContent = 'Copy website link', 2500) } };
 addEventListener('hashchange', () => { const c = codeIn(location.hash); if (c) { store.set(c); history.replaceState(null, '', location.pathname + '#guests'); location.reload() } });
 window.claude = { use: async () => { await ready(); return db } };
 })();
