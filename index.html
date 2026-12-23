@@ -99,7 +99,9 @@ body.sheeting{overflow:hidden}body.sheeting main{visibility:hidden}
 #sheet tbody th{position:sticky;left:0;z-index:2;background:#f4f4f2;color:var(--muted);text-align:center;font-size:12px;padding:0;cursor:pointer}
 #sheet .fam{font-family:var(--display);font-size:15px;background:#fafaf9;color:var(--ink)}#sheet tr[data-family=Shreya].first .fam{color:var(--burgundy)}#sheet tr[data-family=Varun].first .fam{color:var(--olive)}#sheet tr.on:not(.first) .fam{border-bottom-color:#19191914}
 #sheet tbody tr:not(.on) td{background:#f7f7f5}
-#sheet .sel{background:#19191912!important}#sheet .cur{box-shadow:inset 0 0 0 2px var(--ink)}#sheet .oops{color:#a3211d;background:#a3211d12!important}
+#sheet td[data-x=Shreya]{background:#ecd3dc;color:var(--burgundy);font-weight:700}#sheet td[data-x=Varun]{background:#d9e2cd;color:var(--olive);font-weight:700}
+#sheet td[data-x="0"]{background:#4a4a4a;color:#fff}#sheet td[data-x="1"]{background:#bdbdbb}#sheet td[data-x="2"]{background:#e6e6e4}
+#sheet .sel{box-shadow:inset 0 0 0 40px #19191917}#sheet .cur{box-shadow:inset 0 0 0 2px var(--ink)}#sheet td[data-x="0"].cur{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 3px #fff}#sheet .oops{color:#a3211d;background:#a3211d12!important}
 #sheet td:has(#sh-in){padding:0;overflow:visible}#sh-in{width:100%;height:31px;margin:0;padding:0 9px;border:0;border-radius:0;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);outline:0;font:400 14px DM,Arial,sans-serif;color:var(--ink);user-select:text;-webkit-user-select:text}
 @media(max-width:740px){#sheet>header{padding:10px 12px;display:grid;grid-template-columns:44px 1fr;gap:10px 8px;align-items:center}#sheet header p{grid-column:1/-1;grid-row:3;margin:0;display:flex;justify-content:space-between;text-align:left}#sheet .bar{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}#sh-grid{margin:0 8px 8px}#sheet .fam{font-size:14px}#sh-in{font-size:16px}#sheet colgroup col:nth-child(1){width:34px!important}#sheet colgroup col:nth-child(2){width:120px!important}#sheet colgroup col:nth-child(3){width:170px!important}}
 #view .pickday{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin:18px 0 6px;padding:20px 22px;text-align:left;border-radius:26px;border:0;color:var(--ink);background:linear-gradient(135deg,#ffffffd9,#ffffff80);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px #ffffffb3,0 10px 30px #00000014;height:auto;white-space:normal}
@@ -138,7 +140,12 @@ const last=()=>{try{const l=JSON.parse(localStorage.lastGuest);if(TIERS[l.tier]&
 const blank={guests:()=>({name:'',side:F.side||last().side,tier:last().tier,group:'',infant:false,senior:false,ord:0,solo:false,origin:'',other:'',stay:'unknown',stays:noStay(),arriveDate:'',arriveTime:'',airport:'',phone:'',email:'',status:0}),event:()=>newEvent(),item:()=>({kind:'shopping',name:'',price:'',notes:'',done:false}),tasks:()=>({name:'',due:today(),owner:'Both',done:false})};
 const coll={guests:'guests',event:'entries',item:'entries',tasks:'tasks'}, noun={guests:'guest',event:'event',item:'item',tasks:'reminder'};
 /* an infant follows the family's reply until one is set for them */
-const G=()=>{const l=demo||S.guests;return l.some(g=>g.infant&&!g.status)?l.map(g=>{if(!g.infant||g.status||!norm(g.group))return g;const f=l.filter(p=>!p.infant&&norm(p.group)===norm(g.group)).map(p=>p.status),s=f.includes(2)?2:f.includes(1)?1:f.length&&f.every(x=>x===3)?3:0;return s?{...g,status:s}:g}):l};
+const G0=()=>{const l=demo||S.guests;return l.some(g=>g.infant&&!g.status)?l.map(g=>{if(!g.infant||g.status||!norm(g.group))return g;const f=l.filter(p=>!p.infant&&norm(p.group)===norm(g.group)).map(p=>p.status),s=f.includes(2)?2:f.includes(1)?1:f.length&&f.every(x=>x===3)?3:0;return s?{...g,status:s}:g}):l};
+const unset=g=>!g.side||g.tier<0;
+const G=()=>{const l=G0();if(!l.some(unset))return l;const S1=new Map,T1=new Map;for(const g of[...l].sort((a,b)=>(a.ord||0)-(b.ord||0))){const k=norm(g.group);if(!k)continue;if(g.side&&!S1.has(k))S1.set(k,g);if(g.tier>=0&&!T1.has(k))T1.set(k,g)}
+ return l.map(g=>{const k=norm(g.group);if(!k||!unset(g))return g;const s=S1.get(k),t=T1.get(k);return{...g,side:g.side||s?.side||'',...(g.tier<0&&t?{tier:t.tier,...(g.stay==='unknown'?{stay:t.stay,stays:t.stays}:{})}:{})}})};
+const tierName=t=>TIERS[t]?.[0]||'';
+const sideTxt=g=>g.side?esc(g.side)+'’s side':'Side not set';
 const cities=g=>g.stay==='yes'?CITY.filter(c=>g.stays[c].on):[];
 const toBook=(g,c)=>g.status!==3&&g.stay==='yes'&&(c?g.stays[c].on&&!g.stays[c].booked:!cities(g).length||cities(g).some(c=>!g.stays[c].booked));
 const stayOk=(g,f)=>!f||(f==='book'?toBook(g):f==='needs'?g.stay==='yes':f==='nocity'?toBook(g)&&!cities(g).length:f==='unknown'?g.status!==3&&g.stay==='unknown':toBook(g,f));
@@ -161,7 +168,7 @@ const P={back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',bell:'<path d="M1
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const VIEWS=[['guests','Guest Management','users'],['itinerary','The Day','cal'],['shopping','Wedding Shopping','bag']];
 const fam=s=>{const a=$('dlg').querySelector('article');if(a)a.dataset.family=s};
-const shown=()=>G().filter(g=>(!F.side||g.side===F.side)&&(F.tier<0||g.tier===F.tier)&&stayOk(g,F.stay)&&[g.name,from(g),...cities(g),g.group,g.airport,g.phone,g.email,TIERS[g.tier][0]].join(' ').toLowerCase().includes(F.q.trim().toLowerCase()));
+const shown=()=>G().filter(g=>(!F.side||g.side===F.side)&&(F.tier<0||g.tier===F.tier)&&stayOk(g,F.stay)&&[g.name,from(g),...cities(g),g.group,g.airport,g.phone,g.email,tierName(g.tier)].join(' ').toLowerCase().includes(F.q.trim().toLowerCase()));
 const rs=(g,r)=>!r||(r===1?g.status<2:g.status>1);
 const filtered=()=>shown().filter(g=>F.sub>=0?g.status===F.sub:rs(g,F.rsvp)).sort((a,b)=>a.name.localeCompare(b.name));
 const empty=(i,h,p,x='')=>`<div class="empty"><div class="post">${ic(i)}</div><h2>${h}</h2>${p?`<p>${p}</p>`:''}${x}</div>`;
@@ -179,7 +186,7 @@ const age=g=>g.infant?AGE.infant[0]:g.senior?AGE.senior[0]:'';
 const care=l=>l.some(g=>age(g)&&(toBook(g)||stayOk(g,'unknown')))?'<p class="care">Follow up for accommodations</p>':'';
 const kin=g=>norm(g.group)?G().filter(p=>norm(p.group)===norm(g.group)):[g];
 const sub=(g,inFam)=>{const t=[!inFam&&g.group,age(g),g.solo&&'Separate room'].filter(Boolean).join(' · ');return(t?`<small>${esc(t)}</small>`:'')+(inFam?'':care(kin(g)).replace(/<(\/?)p/g,'<$1span'))};
-const guestRow=(g,inFam)=>`<div class="item" data-family="${esc(g.side)}"><button class="person" id="g-${esc(g.id)}" data-a="open" data-v="${esc(g.id)}"><i>${ini(g.name)}</i><div class="identity"><b>${esc(g.name)}</b><small class="familyname">${esc(g.side)}’s side</small>${sub(g,inFam)}</div><span class="tier">${TIERS[g.tier][0]}</span><span class="travel">${esc(from(g)||'Origin unknown')}<small>${esc(stayTxt(g))}</small></span></button><button class="pill s${g.status}" data-a="${g.status<2&&!g.infant?'send':'open'}" data-v="${esc(g.id)}">${g.status?RSVP[g.status]:g.infant?'With family':'Send RSVP'}</button></div>`;
+const guestRow=(g,inFam)=>`<div class="item" data-family="${esc(g.side)}"><button class="person" id="g-${esc(g.id)}" data-a="open" data-v="${esc(g.id)}"><i>${ini(g.name)}</i><div class="identity"><b>${esc(g.name)}</b><small class="familyname">${sideTxt(g)}</small>${sub(g,inFam)}</div><span class="tier">${tierName(g.tier)||'Category not set'}</span><span class="travel">${esc(from(g)||'Origin unknown')}<small>${esc(stayTxt(g))}</small></span></button><button class="pill s${g.status}" data-a="${g.status<2&&!g.infant?'send':'open'}" data-v="${esc(g.id)}">${g.status?RSVP[g.status]:g.infant?'With family':'Send RSVP'}</button></div>`;
 function guests(){const all=G(),R=CITY.map(rooms),bk=all.filter(g=>toBook(g)),nc=all.filter(g=>stayOk(g,'nocity')).length,uk=all.filter(g=>stayOk(g,'unknown')).length,l=filtered(),nx=all.length?nextStep(all):null,on=F.tier>=0||F.stay||F.sub>=0;
  return `<div class="guest-actions row"><h1>Guests Attending <span>${all.filter(g=>g.status===2).length}</span></h1><div class="bar"><button class="light" id="sheetlink" data-a="opensheet">Edit in Excel</button><button class="primary" id="add" data-a="add" data-v="guests">${ic('plus')}Add guest</button></div></div>
 <nav class="families big" aria-label="Filter by family">${['Varun','Shreya'].map(s=>{const m=all.filter(g=>g.side===s);return `<button id="p-side-${s}" data-family="${s}" aria-pressed="${F.side===s}" data-a="side" data-v="${s}"><span>${s}’s side</span><strong>${m.length}</strong><small>${m.length?m.filter(g=>g.status===2).length+' attending':'No guests yet'}</small></button>`}).join('')}</nav>
@@ -339,7 +346,7 @@ const isOn=()=>location.hash==='#sheet';
 const nextPos=()=>Math.floor(Math.max(0,...S.guests.map(g=>+g.pos||0)))+1;
 const empty0=()=>({id:'',pos:null,fam:'',v:{},bad:{}});
 const filled=r=>COLS.some(([k])=>r.v[k]);
-const cells=g=>{const v={name:g.name,phone:g.phone,side:g.side,tier:TIERS[g.tier][0],age:age(g),from:from(g),stay:STAY[g.stay]||STAY.unknown,email:g.email,status:RSVP[g.status]};for(const c of CITY)v[c]=g.stay==='yes'&&g.stays[c].on?g.stays[c].days||'TBD':'';return v};
+const cells=g=>{const v={name:g.name,phone:g.phone,side:g.side,tier:tierName(g.tier),age:age(g),from:from(g),stay:STAY[g.stay]||STAY.unknown,email:g.email,status:RSVP[g.status]};for(const c of CITY)v[c]=g.stay==='yes'&&g.stays[c].on?g.stays[c].days||'TBD':'';return v};
 /* what was typed or pasted -> the planner's own wording; null means it can't be understood */
 const like=(s,list)=>list.find(x=>norm(x)===s)||list.find(x=>norm(x).startsWith(s))||null;
 function clean(k,raw,v){const t=tidy(String(raw??'')),s=norm(t);if(!s)return'';
@@ -361,10 +368,8 @@ function setCell(r,k,raw){const was=r.v[k]||'',x=clean(k,raw,r.v);if(x===null){r
  if(k==='stay'&&x===STAY.yes&&!r.v.Pune&&!r.v.Mumbai&&r.v.tier===PICK.tier[0])Object.assign(r.v,DAYS);
  if(k==='tier'&&x!==was)squad(r)}
 const squad=r=>{const std=r.v.stay===STAY.yes&&r.v.Pune===DAYS.Pune&&r.v.Mumbai===DAYS.Mumbai;if(r.v.tier===PICK.tier[0]){if(!r.v.stay||r.v.stay===STAY.unknown){r.v.stay=STAY.yes;Object.assign(r.v,DAYS)}}else if(std){r.v.stay=STAY.unknown;r.v.Pune=r.v.Mumbai=''}};
-/* a new name takes its side and category from the row above, so usually only the name is typed */
-function settle(){rows.forEach((r,i)=>{if(!r.v.name)return;if(!r.id)r.id=uid();const up=rows[i-1]?.v.name?rows[i-1].v:null,l=last(),had=r.v.stay||r.v.Pune||r.v.Mumbai;
-  r.v.side||=up?.side||PICK.side.find((x,j)=>rows.slice(0,i).findLast(q=>q.v.name)?.v.side===x)||l.side;
-  if(!r.v.tier){r.v.tier=up?.tier||rows.slice(0,i).findLast(q=>q.v.name)?.v.tier||PICK.tier[l.tier]}
+/* side and category are never filled in here: they stay empty until someone chooses them */
+function settle(){rows.forEach(r=>{if(!r.v.name)return;if(!r.id)r.id=uid();const had=r.v.stay||r.v.Pune||r.v.Mumbai;
   if(!had){r.v.stay=STAY.unknown;squad(r)}r.v.stay||=STAY.unknown;r.v.status||=RSVP[0]});
  while(rows.length<40||rows.slice(-15).some(filled))rows.push(empty0())}
 function blocks(){const out=[];let b=null;rows.forEach((r,i)=>{if(!filled(r)){b=null;return}if(!b)out.push(b=[]);b.push(r)});return out}
@@ -386,7 +391,7 @@ function nameFamilies(){const bl=blocks().map(b=>b.filter(r=>r.v.name)).filter(b
  const seq=rows.filter(r=>r.v.name);let lo=0;for(let i=0;i<seq.length;i++){const r=seq[i];if(r.pos==null||r.pos<=lo){const hi=seq.slice(i+1).find(q=>q.pos!=null&&q.pos>lo)?.pos;r.pos=hi?(lo+hi)/2:Math.floor(lo)+1;if(r.pos-lo<1e-6){seq.forEach((q,j)=>q.pos=j+1);break}}lo=r.pos}
  for(const b of bl)b.forEach((r,i)=>r.ord=i)}
 function fields(r,base){const v=r.v,ok=k=>!r.bad[k],o={name:v.name,pos:r.pos,ord:r.ord,group:r.group,gauto:r.auto};
- if(ok('side'))o.side=v.side;if(ok('tier'))o.tier=Math.max(0,PICK.tier.indexOf(v.tier));if(ok('phone'))o.phone=v.phone||'';if(ok('email'))o.email=v.email||'';
+ if(ok('side'))o.side=v.side||'';if(ok('tier'))o.tier=PICK.tier.indexOf(v.tier);if(ok('phone'))o.phone=v.phone||'';if(ok('email'))o.email=v.email||'';
  if(ok('age')){o.infant=v.age===AGE.infant[0];o.senior=v.age===AGE.senior[0]}if(ok('status'))o.status=Math.max(0,RSVP.indexOf(v.status));
  if(ok('from')){const f=v.from||'';o.origin=!f?'':PICK.from.includes(f)?f:'Other';o.other=o.origin==='Other'?f:''}
  if(ok('stay')&&ok('Pune')&&ok('Mumbai')){o.stay=Object.keys(STAY).find(k=>STAY[k]===v.stay)||'unknown';o.stays=noStay();if(o.stay==='yes')for(const c of CITY)if(v[c])o.stays[c]={on:true,days:v[c]==='TBD'?'':v[c],booked:!!base?.stays[c].on&&base.stays[c].booked}}
@@ -397,12 +402,11 @@ const flat=s=>CITY.map(c=>[s[c].on,s[c].days,s[c].booked]);
 function save(now){clearTimeout(queued);say('Saving…');queued=setTimeout(flush,now?0:350)}
 async function flush(){queued=0;if(busy){save();return}busy=true;clearTimeout(retry);
  try{const fresh=[],edits=[];for(const r of rows){if(!r.v.name||!r.id)continue;const base=S.guests.find(g=>g.id===r.id);
-   if(!base){if(onServer.has(r.id)&&!dead.has(r.id))continue;fresh.push([r.id,{...blank.guests(),solo:false,...fields(r)}]);continue}
+   if(!base){if(onServer.has(r.id)&&!dead.has(r.id))continue;fresh.push([r.id,{...blank.guests(),solo:false,side:'',tier:-1,...fields(r)}]);continue}
    const f=fields(r,base),d=Object.fromEntries(Object.entries(f).filter(([k,x])=>k==='stays'?!same(flat(x),flat(base.stays)):!same(x,base[k])));if(Object.keys(d).length)edits.push([r.id,d])}
   if(fresh.length){await db.bulk('guests',fresh.map(([id,d])=>[id,clone(d)]));for(const[id]of fresh){dead.delete(id);onServer.add(id)}}
   for(let i=0;i<edits.length;i+=6)await Promise.all(edits.slice(i,i+6).map(([id,d])=>put('guests',id,d)));
   const out=[...gone].filter(id=>S.guests.some(g=>g.id===id));if(out.length)await db.wipe('guests',out);for(const id of out.concat([...gone].filter(id=>!S.guests.some(g=>g.id===id)))){dead.add(id);gone.delete(id)}
-  const l=rows.findLast(r=>r.v.name);if(l)try{localStorage.lastGuest=JSON.stringify({side:l.v.side,tier:Math.max(0,PICK.tier.indexOf(l.v.tier))})}catch{}
   busy=false;if(!queued){const n=rows.filter(r=>filled(r)&&(!r.v.name||Object.keys(r.bad).length)).length;say(n?`Saved, except ${pl(n,'row')} marked in red`:'Saved');follow()}}
  catch(e){busy=false;say('Not saved yet. Trying again…');retry=setTimeout(flush,4000)}}
 addEventListener('beforeunload',e=>{if(queued||busy||/^Not saved/.test($('sh-state')?.textContent||''))e.preventDefault()});
@@ -424,7 +428,7 @@ function step(a,b){if(!a.length)return;const ids=new Set(rows.map(r=>r.id).filte
 const box4=()=>[Math.min(cur[0],anc[0]),Math.min(cur[1],anc[1]),Math.max(cur[0],anc[0]),Math.max(cur[1],anc[1])];
 const td=(r,c)=>$('sh-body')?.rows[r]?.cells[c+2];
 function paintSheet(){if(!$('sh-body'))return;const bl=new Map;blocks().forEach(b=>b.forEach((r,i)=>bl.set(r,[i,b.length])));
- $('sh-body').innerHTML=rows.map((r,i)=>{const p=bl.get(r);return`<tr class="${p?'on':''} ${p&&p[0]===0?'first':''}" data-family="${esc(r.v.side||'')}"><th data-r="${i}">${i+1}</th><td class="fam" data-r="${i}" data-c="-1">${p&&p[0]===0&&r.group?esc(r.group):''}</td>${COLS.map(([k],c)=>{const b=r.bad[k]||k==='name'&&p&&!r.v.name;return`<td data-r="${i}" data-c="${c}" data-k="${k}" ${b?`class="oops" title="${k==='name'?'Add a name to save this row':'Not understood, so not saved'}"`:''}>${esc(r.v[k]||(k==='name'&&p?'Name?':''))}</td>`}).join('')}</tr>`}).join('');mark()}
+ $('sh-body').innerHTML=rows.map((r,i)=>{const p=bl.get(r);return`<tr class="${p?'on':''} ${p&&p[0]===0?'first':''}" data-family="${esc(r.v.side||'')}"><th data-r="${i}">${i+1}</th><td class="fam" data-r="${i}" data-c="-1">${p&&p[0]===0&&r.group?esc(r.group):''}</td>${COLS.map(([k],c)=>{const b=r.bad[k]||k==='name'&&p&&!r.v.name;return`<td data-r="${i}" data-c="${c}" data-k="${k}" ${!b&&r.v[k]&&(k==='side'||k==='tier')?`data-x="${k==='tier'?PICK.tier.indexOf(r.v[k]):esc(r.v[k])}"`:''} ${b?`class="oops" title="${k==='name'?'Add a name to save this row':'Not understood, so not saved'}"`:''}>${esc(r.v[k]||(k==='name'&&p?'Name?':''))}</td>`}).join('')}</tr>`}).join('');mark()}
 function mark(scroll){const b=$('sh-body');if(!b)return;b.querySelectorAll('.sel,.cur').forEach(e=>e.classList.remove('sel','cur'));const[a,c,d,e]=box4();if(a!==d||c!==e)for(let i=a;i<=d;i++)for(let j=c;j<=e;j++)td(i,j)?.classList.add('sel');const t=td(...cur);if(t){t.classList.add('cur');if(scroll)t.scrollIntoView({block:'nearest',inline:'nearest'})}
  const n=rows.filter(r=>r.v.name).length,f=new Set(rows.filter(r=>r.v.name&&r.group).map(r=>r.group)).size;$('sh-count').textContent=`${pl(n,'guest')} · ${f} ${f===1?'group':'groups'}`}
 function go(r,c,ext){while(r>=rows.length-1&&rows.length<3000)rows.push(empty0()),paintSheet();cur=[Math.max(0,r),Math.max(0,Math.min(COLS.length-1,c))];if(!ext)anc=[...cur];mark(true)}
@@ -440,7 +444,7 @@ function paste(text){const g=tsv(text);if(!g.length)return;const h=g.findIndex(l
   if(g.length===1&&g[0].length===1){for(let i=r0;i<=r1;i++)for(let j=c0;j<=c1;j++)setCell(rows[i],COLS[j][0],g[0][0]);return}
   need(r0+g.length);g.forEach((l,i)=>{const r=rows[r0+i];if(c0===0&&!l.some(x=>x.trim())){Object.assign(r,empty0(),{v:{},bad:{}});return}l.forEach((x,j)=>{if(COLS[c0+j])setCell(r,COLS[c0+j][0],x)})});anc=[r0,c0];cur=[r0+g.length-1,Math.min(COLS.length-1,c0+Math.max(...g.map(l=>l.length))-1)]})}
 const copyText=()=>{const[a,c,d,e]=box4(),q=s=>/[\t\n"]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;return rows.slice(a,d+1).map(r=>COLS.slice(c,e+1).map(([k])=>q(r.v[k]||'')).join('\t')).join('\n')};
-const wipe=()=>change(()=>{const[a,c,d,e]=box4();for(let i=a;i<=d;i++){if(c===0&&e===COLS.length-1)Object.assign(rows[i],empty0(),{v:{},bad:{}});else for(let j=c;j<=e;j++){rows[i].v[COLS[j][0]]='';delete rows[i].bad[COLS[j][0]]}}});
+const wipe=()=>change(()=>{const[a,c,d,e]=box4();for(let i=a;i<=d;i++){if(c===0&&e===COLS.length-1)Object.assign(rows[i],empty0(),{v:{},bad:{}});else for(let j=c;j<=e;j++){if(COLS[j][0]==='tier')setCell(rows[i],'tier','');rows[i].v[COLS[j][0]]='';delete rows[i].bad[COLS[j][0]]}}});
 const addRow=()=>change(()=>{rows.splice(box4()[0],0,empty0());anc=[...(cur=[box4()[0],0])]});
 const cutRows=()=>{const[a,,d]=box4();change(()=>{rows.splice(a,d-a+1)});go(a,cur[1])};
 function openSheet(){const el=$('sheet'),on=isOn();document.body.classList.toggle('sheeting',on);if(!on){if(editing)done(true);el.hidden=true;return}
@@ -495,11 +499,11 @@ const listed=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l.at(-1);
 function reply(h){const a=grown(h).map(g=>g.status),yes=a.filter(s=>s===2).length;if(a.every(s=>s===a[0]))return{s:a[0],t:a[0]?RSVP[a[0]]:'Send RSVP'};return yes?{s:2,t:`${h.filter(g=>g.status===2).length} of ${h.length} coming`,mixed:1}:a.includes(0)?{s:0,t:'Send RSVP',mixed:1}:{s:1,t:RSVP[1],mixed:1}}
 /* someone who can't come doesn't count towards the family's stay */
 const stayOf=h=>{const l=h.filter(g=>g.status!==3);return uniq((l.length?l:h).map(stayTxt))};
-const familyRow=h=>{const g=h[0],r=reply(h),st=stayOf(h);return`<div class="item" data-family="${esc(g.side)}"><button class="person" id="g-${esc(g.id)}" data-a="open" data-v="${esc(g.id)}"><i>${ini(g.name)}</i><div class="identity"><b>${esc(label(h))}</b><small class="familyname">${esc(g.side)}’s side · ${h.length} guests</small><small>${h.map(p=>esc(p.name.split(' ')[0])+(age(p)?` (${esc(age(p))})`:'')).join(', ')}</small>${care(h).replace(/<(\/?)p/g,'<$1span')}</div><span class="tier">${uniq(h.map(p=>TIERS[p.tier][0])).join(' / ')}</span><span class="travel">${esc(uniq(h.map(from)).join(' / ')||'Origin unknown')}<small>${esc(st.length>1?'Stays differ':st[0])}</small></span></button><button class="pill s${r.s}" data-a="${r.s<2?'send':'open'}" data-v="${esc(g.id)}">${r.t}</button></div>`};
+const familyRow=h=>{const g=h[0],r=reply(h),st=stayOf(h);return`<div class="item" data-family="${esc(g.side)}"><button class="person" id="g-${esc(g.id)}" data-a="open" data-v="${esc(g.id)}"><i>${ini(g.name)}</i><div class="identity"><b>${esc(label(h))}</b><small class="familyname">${sideTxt(g)} · ${h.length} guests</small><small>${h.map(p=>esc(p.name.split(' ')[0])+(age(p)?` (${esc(age(p))})`:'')).join(', ')}</small>${care(h).replace(/<(\/?)p/g,'<$1span')}</div><span class="tier">${(uniq(h.map(p=>tierName(p.tier))).join(' / ')||'Category not set')}</span><span class="travel">${esc(uniq(h.map(from)).join(' / ')||'Origin unknown')}<small>${esc(st.length>1?'Stays differ':st[0])}</small></span></button><button class="pill s${r.s}" data-a="${r.s<2?'send':'open'}" data-v="${esc(g.id)}">${r.t}</button></div>`};
 const hold=h=>{D={...clone(h[0]),mem:h.map(g=>g.id)};kind=''};
 function detail(g,open){const h=whole(g),many=h.length>1,r=reply(h);g=h[0];hold(h);if(r.mixed)D.status='';
  const nums=h.filter(p=>p.phone),mails=h.filter(p=>p.email),st=stayOf(h),ar=h.find(p=>p.arriveDate||p.arriveTime||p.airport)||g;
- show(`${head(label(h))}<div class="detailhead"><i>${ini(g.name)}</i><div>${uniq(h.map(p=>TIERS[p.tier][0])).join(' / ')}<small class="familyname">${esc(g.side)}’s side${many?` · ${h.length} guests`:''}</small></div></div>
+ show(`${head(label(h))}<div class="detailhead"><i>${ini(g.name)}</i><div>${(uniq(h.map(p=>tierName(p.tier))).join(' / ')||'Category not set')}<small class="familyname">${sideTxt(g)}${many?` · ${h.length} guests`:''}</small></div></div>
 <dl>${many?`<dt>Family</dt><dd>${h.map(p=>esc(p.name)+(age(p)?` <small>${esc(age(p))}</small>`:'')).join('<br>')}</dd>`:age(g)?`<dt>Age</dt><dd>${esc(age(g))}</dd>`:''}${!many&&g.solo?'<dt>Room</dt><dd>Separate room</dd>':''}<dt>Travelling from</dt><dd>${esc(uniq(h.map(from)).join(' / ')||'Unknown')}</dd><dt>Stay</dt><dd>${st.length>1?h.map(p=>esc(p.name.split(' ')[0]+': '+stayTxt(p))).join('<br>'):esc(st[0])}</dd></dl>
 <details><summary>Arrival in India</summary><p>${esc([nice(ar.arriveDate),ar.arriveTime&&clock(ar.arriveTime)+' IST'].filter(Boolean).join(' at ')||'Arrival to confirm')}<br>${esc(ar.airport||'Airport to confirm')}</p></details>
 <dl><dt>WhatsApp</dt><dd>${nums.map(p=>esc((many?p.name.split(' ')[0]+' ':'')+p.phone)).join('<br>')||'Not added'}</dd><dt>Email</dt><dd>${mails.map(p=>esc(p.email)).join('<br>')||'Not added'}</dd></dl>
@@ -507,8 +511,8 @@ function detail(g,open){const h=whole(g),many=h.length>1,r=reply(h);g=h[0];hold(
 ${h.every(p=>p.infant)?'':`<button class="wide" data-a="send" data-v="${esc(g.id)}">${ic('send')}Prepare RSVP request</button>`}`);fam(g.side)}
 /* under-5s keep following the family's reply */
 const setAll=(ids,v)=>Promise.all(G().filter(g=>ids.includes(g.id)).map(g=>put('guests',g.id,{status:g.infant&&ids.length>1?0:v})));
-function send(g){const h=whole(g),many=h.length>1;g=h[0];hold(h);
- const hi=!many?g.name:h.length>5?firsts(h)[0]+' and family':listed(firsts(h)),tier=Math.min(...h.map(p=>p.tier)),nums=grown(h).filter(p=>p.phone),mail=h.filter(p=>p.email).map(p=>p.email);D.mail=mail.join(',');
+function send(g){const h=whole(g),many=h.length>1;g=h[0];if(!h.some(p=>p.tier>=0)){editFamily(g);toast('Choose a category first, so the invitation is right.');return}hold(h);
+ const hi=!many?g.name:h.length>5?firsts(h)[0]+' and family':listed(firsts(h)),tier=Math.min(...h.map(p=>p.tier).filter(t=>t>=0)),nums=grown(h).filter(p=>p.phone),mail=h.filter(p=>p.email).map(p=>p.email);D.mail=mail.join(',');
  const m=`Hi ${hi}! We’d love to have you${many?' all':''} at ${['Haldi, Mehendi and our wedding in Pune, followed by our reception in Mumbai','our wedding in Pune and reception in Mumbai','our reception in Mumbai'][tier]} in December 2027. Exact dates and venues will follow. Could you let us know ${many?'who':'if you'} can join us and where you’ll be travelling from? ${tier===2?'Will you need accommodation in Mumbai? If so, for how many days?':'Will you need accommodation in Pune, Mumbai or both? Please let us know how many days in each city.'}\n\nWith love,\nVarun & Shreya`;
  show(`${head('RSVP request','open')}<p>${esc(label(h))} · ${TIERS[tier][0]}</p><textarea id="msg" aria-label="Invitation">${esc(m)}</textarea><div class="grid">${nums.length?nums.map(p=>`<a class="wa" data-p="${esc(p.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">${ic('chat')}WhatsApp${nums.length>1?' '+esc(p.name.split(' ')[0]):''}</a>`).join(''):`<button disabled>${ic('chat')}WhatsApp</button>`}${mail.length?`<a id="em">${ic('mail')}Email</a>`:`<button disabled>${ic('mail')}Email</button>`}</div><button class="link" data-a="copy">${ic('copy')}<span>Copy message</span></button><small>${many?'One request covers the whole family. ':''}Send in your app, then mark sent here. Record replies manually. Add missing contact details to enable a channel.</small>${reply(h).s<2?'<button class="wide" data-a="sent">Mark as sent</button>':''}`);fam(g.side);links()}
 function links(){const t=encodeURIComponent($('msg').value);$('dlg').querySelectorAll('.wa').forEach(a=>a.href='https://wa.me/'+a.dataset.p+'?text='+t);if($('em'))$('em').href='mailto:'+encodeURIComponent(D.mail).replace(/%40/g,'@').replace(/%2C/g,',')+'?subject=Wedding%20RSVP&body='+t}
@@ -559,9 +563,9 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.pick){X[t.da
 const redo=o=>{const g=D&&!kind&&$('status')&&G().find(g=>g.id===D.id);if(g){detail(g,o);$('status').focus()}};
 const route=()=>{const h=location.hash.slice(1);if(h!=='itinerary')dayPick=null;view=['itinerary','shopping','reminders'].includes(h)?h:'guests';render();scrollTo(0,0)};
 addEventListener('hashchange',route);
-addEventListener('claude:export',e=>{if(view==='guests')e.detail.setRows('.list',G().map(g=>({Name:g.name,Side:g.side,Category:TIERS[g.tier][0],'Family group':g.group,'Age':age(g),'Separate room':g.solo?'Yes':'',From:from(g),Stay:stayTxt(g),WhatsApp:g.phone,Email:g.email,RSVP:RSVP[g.status]})))});
+addEventListener('claude:export',e=>{if(view==='guests')e.detail.setRows('.list',G().map(g=>({Name:g.name,Side:g.side,Category:tierName(g.tier),'Family group':g.group,'Age':age(g),'Separate room':g.solo?'Yes':'',From:from(g),Stay:stayTxt(g),WhatsApp:g.phone,Email:g.email,RSVP:RSVP[g.status]})))});
 /* old or partial rows still load */
-const fix={guests:g=>{const s=noStay();for(const c of CITY)Object.assign(s[c],g.stays?.[c]);const o={...blank.guests(),side:'Shreya',...g,stays:s};for(const k of['name','group','other','origin','phone','email','airport','arriveDate','arriveTime'])o[k]=String(o[k]??'');o.tier=TIERS[o.tier]?+o.tier:0;if(o.tier===0&&o.stay==='yes')for(const c of CITY)if(s[c].on&&!s[c].days)s[c].days=DAYS[c];o.status=RSVP[o.status]?+o.status:0;return o},entries:e=>({fn:FUN.some(x=>x[0]===e.fn)?e.fn:guessDay(e.name||''),name:'',date:'',time:'',place:'',price:'',notes:'',done:false,...e}),tasks:t=>({name:'',due:today(),owner:'Both',done:false,...t})};
+const fix={guests:g=>{const s=noStay();for(const c of CITY)Object.assign(s[c],g.stays?.[c]);const o={...blank.guests(),side:'Shreya',...g,stays:s};for(const k of['name','group','other','origin','phone','email','airport','arriveDate','arriveTime'])o[k]=String(o[k]??'');o.tier=TIERS[o.tier]?+o.tier:o.tier===-1?-1:0;if(o.tier===0&&o.stay==='yes')for(const c of CITY)if(s[c].on&&!s[c].days)s[c].days=DAYS[c];o.status=RSVP[o.status]?+o.status:0;return o},entries:e=>({fn:FUN.some(x=>x[0]===e.fn)?e.fn:guessDay(e.name||''),name:'',date:'',time:'',place:'',price:'',notes:'',done:false,...e}),tasks:t=>({name:'',due:today(),owner:'Both',done:false,...t})};
 async function start(d){route();if(d?.D){kind=d.kind;D=d.D;paint();orig=d.orig}
  db=await(window.claude?.use?.('db')??null);const slow=setTimeout(()=>{if(mode==='load'){mode='slow';render()}},10000);if(!db){clearTimeout(slow);mode='off';return render()}
  for(const c of Object.keys(S))db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>fix[c]({...clone(d.data()),id:d.id}));if(!s.metadata.fromCache||s.docs.length)got[c]=1;if(!s.metadata.fromCache){got[c]=2;if(Object.keys(S).every(c=>got[c]===2)){clearTimeout(slow);mode='ok'}}render();if(isOn()){if(rows)follow();else openSheet()}},()=>{clearTimeout(slow);mode='off';render()})}
