@@ -143,6 +143,7 @@ body.sheeting{overflow:hidden}body.sheeting main{visibility:hidden}
 .asksheet{text-align:center;padding:14px 4px 4px;font:16px/1.5 DM,Arial,sans-serif}.asksheet img{border-radius:15px}.asksheet p{margin:14px auto 0;max-width:300px}.steps{margin:18px 0 0;padding:0;list-style:none;counter-reset:s;text-align:left}.steps li{counter-increment:s;position:relative;padding:12px 0 12px 40px;border-top:1px solid var(--line);font-size:15px}.steps li:before{content:counter(s);position:absolute;left:0;top:11px;width:25px;height:25px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px}.steps b{font-weight:700}.steps svg{width:18px;height:18px;vertical-align:-3px}.later{display:block;margin:10px auto 0}.aud{margin:12px 2px;color:var(--muted);font:14px/1.45 DM,Arial,sans-serif}#mtext{min-height:120px;background:none;border:0;border-radius:0;box-shadow:none;outline:0;padding:12px 2px;resize:none;font-size:17px}
 .cats{margin-top:14px;border-radius:26px;padding:18px 0;background:linear-gradient(125deg,#ffffffa1,#ffffff36);border:1px solid #ffffffac;box-shadow:inset 0 1px 1px #ffffff9c,0 1px 2px #11111109,0 7px 20px #19191905}.cats>div{display:grid;grid-template-columns:repeat(3,1fr)}.cats button{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start;justify-items:start;justify-content:stretch;gap:0;min-width:0;height:auto;padding:0 22px;border-radius:0;background:none;color:var(--ink);text-align:left;font:15px/1.3 DM,Arial,sans-serif}.cats button+button{border-left:1px solid var(--line)}.cats strong{font:400 44px/1 var(--display);padding-top:12px}.cats small{margin:4px 0 0;color:var(--muted);font-size:13px}.cats button[aria-pressed=true] span{text-decoration:underline;text-underline-offset:4px}.cats p{margin:14px 22px 0;color:var(--muted);font:13px/1.4 DM,Arial,sans-serif}.families.big+.cats+.lodging{margin-top:14px;padding-bottom:18px}.cats+.lodging:has(.plan-toggle){padding-bottom:10px}
 @media(max-width:740px){.cats{margin-top:10px;border-radius:24px;padding:16px 0}.cats button{padding:0 8px 0 14px;font-size:13px}.cats button:first-child{padding-left:18px}.cats strong{font-size:36px}.cats p{margin:12px 18px 0}}
+.lk{margin:10px 2px;font:14px/1.45 DM,Arial,sans-serif;color:var(--muted)}#dlg .grid a:not([href]){opacity:.45;pointer-events:none}#dlg button:disabled{opacity:.45}.fh{font:400 21px/1.2 var(--display);margin:26px 0 6px}.rsvpinfo{display:block;margin:26px auto 0}#dlg .overlay #msg,#msg{min-height:240px}
 </style></head><body>
 <main><header><div class="top"><div class="brand"><img alt="" width="46" height="46" src="img/logo.svg"><div class="names"><span>Varun &amp; Shreya</span><small>December 2027 · Pune &amp; Mumbai</small></div></div><button class="top-reminder" id="bell" data-a="bell"></button></div></header>
 <div class="content" id="view"><p>Loading…</p></div>
@@ -179,7 +180,7 @@ const G=()=>{const l=G0();if(!l.some(unset))return l;const S1=new Map,T1=new Map
  return l.map(g=>{const k=norm(g.group);if(!k||!unset(g))return g;const s=S1.get(k),t=T1.get(k);return{...g,side:g.side||s?.side||'',...(g.tier<0&&t?{tier:t.tier,...(g.stay==='unknown'?{stay:t.stay,stays:t.stays}:{})}:{})}})};
 const heads=l=>l.filter(g=>!g.infant).length;
 const party=l=>{const n=heads(l),k=l.length-n;return[n&&pl(n,'guest'),k&&k+' under 5'].filter(Boolean).join(' + ')};
-const FNS=['Haldi, Mehendi Functions','Wedding Function','Reception'],atFn=(g,i)=>g.tier>=0&&g.tier<=i&&g.status!==3;
+const FNS=['Haldi, Mehendi Functions','Wedding Function','Reception'],atFn=(g,i)=>g.tier>=0&&g.tier<=i&&g.status!==3&&!skips(g,FK[i]);
 const catCounts=l=>{const no=heads(l.filter(g=>g.tier===-1));return`<section class="cats" aria-label="People at each function"><div>${FNS.map((t,i)=>{const m=l.filter(g=>atFn(g,i)),k=m.length-heads(m);return`<button id="cat-${i}" data-a="cat" data-v="${i}" aria-pressed="${F.fn===i}"><span>${t}</span><strong>${heads(m)}</strong>${k?`<small>+ ${k} under 5</small>`:''}</button>`}).join('')}</div>${no?`<p>${no} more without a category yet</p>`:''}</section>`};
 const tierName=t=>TIERS[t]?.[0]||'';
 const cities=g=>g.stay==='yes'?CITY.filter(c=>g.stays[c].on):[];
@@ -262,12 +263,13 @@ function autoDay(){const t=indiaDay(),dated=FUN.map(([f])=>[f,datesOf(f).at(-1)]
 const dayNow=()=>dayPick||autoDay();
 const span=f=>{const d=datesOf(f),o={day:'numeric',month:'short'};return!d.length?'Date to be added':d.length===1?nice(d[0],{weekday:'long',day:'numeric',month:'long'}):`${nice(d[0],o)} to ${nice(d.at(-1),o)}`};
 const when=f=>{const t=indiaDay(),d=datesOf(f);if(d.includes(t))return'Today';const n=d.find(x=>x>t);if(!n)return'';const k=Math.round((Date.parse(n)-Date.parse(t))/864e5);return k===1?'Tomorrow':k<=30?`In ${k} days`:''};
+const rsvpLink=()=>`<button class="link rsvpinfo" data-a="rsvpinfo">Dates and venues on the RSVP page</button>`;
 function itinerary(){const f=dayNow(),l=eventsOf(f),t=indiaDay(),old=l.filter(e=>e.date<t),now=l.filter(e=>e.date>=t),split=old.length&&now.length;
  const list=l=>l.map((e,i)=>`<div>${e.date!==l[i-1]?.date?`<h3>${e.date===t?'Today, ':''}${nice(e.date)}</h3>`:''}<div class="plan-row"><button class="plan-edit" id="e-row-${esc(e.id)}" data-a="edit" data-k="event" data-v="${esc(e.id)}"><time>${esc(clock(e.time))}</time><span><b>${esc(e.name)}</b>${e.place?`<small>${esc(e.place)}</small>`:''}${e.notes?`<small>${esc(e.notes)}</small>`:''}</span></button></div></div>`).join('');
  const name=FUN.find(x=>x[0]===f)[1],w=when(f);
  return`<section class="planner-page"><div class="row"><h1>The Day</h1><button class="primary" id="add" data-a="add" data-v="event">${ic('plus')}Add event</button></div>
 <button class="pickday" id="pickday" data-a="pickday" aria-haspopup="dialog"><span><small>${[w,span(f)].filter(Boolean).join(' · ')}</small><b>${name}</b></span><span class="chg">Change day${ic('next')}</span></button>
-${l.length?`<div class="row meta"><span>${pl(l.length,'event')}</span><span>India time (IST)</span></div>${split?list(now)+`<details class="past"><summary>Earlier</summary>${list(old)}</details>`:list(l)}`:empty('cal',`Nothing planned yet`,`Add the first ${name} event with its date and time.`)}</section>`}
+${l.length?`<div class="row meta"><span>${pl(l.length,'event')}</span><span>India time (IST)</span></div>${split?list(now)+`<details class="past"><summary>Earlier</summary>${list(old)}</details>`:list(l)}`:empty('cal',`Nothing planned yet`,`Add the first ${name} event with its date and time.`)}${rsvpLink()}</section>`}
 function pickDay(){const f=dayNow();D=null;kind='';show(`${head('Choose a day')}<div class="days">${FUN.map(([k,n])=>{const w=when(k);return`<button type="button" data-a="fnday" data-v="${k}" ${k===f?'aria-current="true"':''}><span><b>${n}</b><small>${[w,span(k)].filter(Boolean).join(' · ')}</small></span>${k===f?ic('check'):ic('next')}</button>`}).join('')}</div>`)}
 /* a new event starts on the day you are looking at */
 const newEvent=()=>{const fn=dayNow();return{kind:'itinerary',fn,name:'',date:datesOf(fn).at(-1)||'',time:'',place:'',notes:''}};
@@ -340,6 +342,7 @@ ${D.id||D.more?'':`<button type="button" class="r more" id="moreb" data-a="more"
 <div id="w-solo">${sw('solo','Separate room',D.solo)}</div></div>
 <div class="gl"><div class="r" id="w-num"><span>WhatsApp<small id="wn"></small></span><select class="cc" id="cc" data-f="cc" aria-label="Country code">${[...CC,...CC.some(c=>c[0]===D.cc)?[]:[[D.cc,'']]].map(([c,t])=>`<option value="${esc(c)}" label="${esc(c)}" ${c===D.cc?'selected':''}>${esc(c)} ${esc(t)}</option>`).join('')}</select><input id="num" data-f="num" type="tel" inputmode="tel" autocomplete="off" aria-label="WhatsApp number" placeholder="98765 43210" value="${esc(D.num)}" aria-describedby="e-num"></div>${bad('num')}<div id="nums"></div><button type="button" class="r" id="addnum" data-a="addnum"><span>Add another number</span>${ic('plus')}</button>${fld('email','Email','type="email" inputmode="email" placeholder="Optional"')}</div>
 <div class="gl">${menu('status','RSVP',RSVP.map((r,i)=>[i,r]))}</div></div>`,
+rsvp:()=>`<p class="note">Guests see these on their RSVP page. Leave anything blank and it says “to follow”.</p>${FK.map((k,i)=>`<h3 class="fh">${esc(FULL[i])}</h3><div class="gl">${date(k+'Date','Date')}${fld(k+'Time','Starts (IST)','type="time"')}${fld(k+'Place','Venue','maxlength="180" placeholder="Venue and address"')}</div>`).join('')}`,
 event:()=>{const ds=[...new Set(S.entries.filter(e=>e.kind==='itinerary').map(e=>e.date))].sort().slice(0,6);return `<div class="gl">${nm('Event name',100)}</div><div class="gl">${menu('fn','Day',FUN)}${date('date','Date')}${quickd('date',ds.map(d=>[d,nice(d,{weekday:'short',day:'numeric',month:'short'})]))}${fld('time','Starts (IST)','type="time"')}${fld('place','Location','maxlength="180" placeholder="Venue or address"')}</div>${area('notes')}`},
 item:()=>`<div class="gl">${nm('Item',100)}</div><div class="gl"><label class="r" id="w-price"><span>Price (₹)</span><input id="price" data-f="price" inputmode="decimal" autocomplete="off" placeholder="0" value="${D.price?esc(Number(D.price).toLocaleString('en-IN',{maximumFractionDigits:2})):''}" aria-describedby="e-price"></label>${bad('price')}</div>${area('notes')}`,
 tasks:()=>`<div class="gl">${nm('What needs doing?',200)}</div><div class="gl">${date('due','Due')}${quickd('due',[[today(),'Today'],[today(1),'Tomorrow'],[today(7),'In a week']])}</div>${seg('owner','Assigned to',[...SIDE,['Both','Both']],'c3')}${D.id?`<div class="gl">${sw('done','Completed',D.done)}</div>`:''}`};
@@ -350,7 +353,7 @@ const DAYS={Pune:'2',Mumbai:'1'}; /* days in each city for everyone in the Full 
 function autoStay(){if(D.tier===0&&D.stay==='unknown'){D.stay='yes';for(const c of CITY){D.stays[c].on=true;D.stays[c].days=DAYS[c]}D.auto=true}else if(D.tier!==0&&D.auto){D.stay='unknown';D.stays=noStay();D.auto=false}}
 function form(k,g){if(k==='guests'&&g.id&&!g.mem)return editFamily(g);kind=k;months={};D=clone(g);if(k==='guests'&&D.cc===undefined){const c=CC.map(c=>c[0]).sort((a,b)=>b.length-a.length).find(c=>D.phone.startsWith(c));D.cc=c||D.phone.match(/^\+\d+(?= )/)?.[0]||'+91';D.num=D.phone.slice(D.phone?D.cc.length:0).trim()}
  if(k==='guests'&&!g.id)autoStay();if(k==='guests'&&!D.nums)D.nums=D.id?kinOf().filter(g=>g.phone).map(g=>({who:g.id,...splitPhone(g.phone)})):[];paint();orig=JSON.stringify(D);if(!g.id)$('name').focus()}
-function paint(){const n=kind==='tasks'?(D.id?'Edit reminder':'New reminder'):(D.id?'Edit ':'Add ')+(D.mem?.length>1?'family':noun[kind]);show(`${head(n)}<form novalidate>${FORM[kind]()}<p class="err" id="ferr" role="alert" hidden></p>${D.id?`<button type="button" class="link rm" data-a="remove">Remove ${D.mem?.length>1?'family':noun[kind]}</button>`:''}<div class="df"><button type="submit" class="wide" value="done">Save</button></div></form>`);sync()}
+function paint(){const n=kind==='rsvp'?'Dates and venues':kind==='tasks'?(D.id?'Edit reminder':'New reminder'):(D.id?'Edit ':'Add ')+(D.mem?.length>1?'family':noun[kind]);show(`${head(n)}<form novalidate>${FORM[kind]()}<p class="err" id="ferr" role="alert" hidden></p>${D.id?`<button type="button" class="link rm" data-a="remove">Remove ${D.mem?.length>1?'family':noun[kind]}</button>`:''}<div class="df"><button type="submit" class="wide" value="done">Save</button></div></form>`);sync()}
 function sync(){fam(kind==='guests'?D.side:kind==='tasks'?D.owner:'');if(kind!=='guests')return;
  people();numbers();if($('ms'))$('ms').textContent=D.auto?'Stay added in Pune and Mumbai':'Travel, stay and contact. Optional, any time.';$('oth').hidden=D.origin!=='Other';$('cit').hidden=D.stay!=='yes';for(const c of CITY){$('cd-'+c).hidden=!D.stays[c].on;$('c-'+c).classList.toggle('on',D.stays[c].on)}$('ch').hidden=CITY.some(c=>D.stays[c].on);
  const gs=new Map;for(const g of G())if(g.group&&g.id!==D.id&&!D.mem?.includes(g.id)){const k=norm(g.group);gs.has(k)||gs.set(k,{v:g.group,m:[]});gs.get(k).m.push(g)}
@@ -542,7 +545,7 @@ function wire(){const g=$('sh-grid'),at=e=>{const t=e.target.closest('[data-r]')
  const clip=f=>e=>{if(!isOn()||editing||!g.contains(document.activeElement))return;e.preventDefault();f(e)};
  document.addEventListener('copy',clip(e=>e.clipboardData.setData('text/plain',copyText())));document.addEventListener('cut',clip(e=>{e.clipboardData.setData('text/plain',copyText());wipe()}));document.addEventListener('paste',clip(e=>paste(e.clipboardData.getData('text/plain'))))}
 addEventListener('hashchange',openSheet);
-async function submit(){if(saving||!kind)return;if(D.mem)for(const p of D.extra)p.id||=uid();$('dlg').querySelectorAll('.err').forEach(e=>e.hidden=true);$('dlg').querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));
+async function submit(){if(saving||!kind)return;if(kind==='rsvp')return saveDetails();if(D.mem)for(const p of D.extra)p.id||=uid();$('dlg').querySelectorAll('.err').forEach(e=>e.hidden=true);$('dlg').querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));
  const o=clone(D),b=[];let crowd=[],tel={};o.name=o.name.trim().replace(/\s+/g,' ');const m=D.mem&&{mem:D.mem,was:D.was,own:D.own,g0:D.was.group},ex=m?clone(o.extra).map(p=>({...p,name:tidy(p.name)})):[];if(m)for(const k of['mem','was','n0'])delete o[k];if(!o.name&&!ex.some(p=>p.name))b.push(fail('name','Add a name first.'));
  if(kind==='guests'){o.group=o.group.trim().replace(/\s+/g,' ');o.other=o.origin==='Other'?o.other.trim():'';if(o.origin==='Other'&&!o.other)b.push(fail('other','Which city or country?'));
   let n=o.num.trim();if(n){n=n.startsWith('+')?n:o.cc+' '+n.replace(/^0+/,'');const d=n.replace(/\D/g,'');if(/[^\d\s()+.-]/.test(n)||d.length<7||d.length>15)b.push(fail('num','That number doesn’t look right. Check the digits.'))}o.phone=n;delete o.more;delete o.auto;delete o.own;delete o.key;for(const[i,x]of o.nums.entries()){if(!callable().some(p=>p.k===x.who))continue;const v=joinPhone(x.cc,x.num);if(v===null)b.push(fail('nm-'+i,'That number doesn’t look right. Check the digits.'));else tel[x.who]=v}delete o.nums;(o.extra||[]).forEach((p,i)=>p.phone=tel[i]||'');for(const p of o.extra||[])p.name=tidy(p.name);crowd=[o,...(o.extra||[]).filter(p=>p.name)];delete o.extra;if(crowd.length>1)o.solo=false;delete o.cc;delete o.num;
@@ -560,6 +563,73 @@ function shut(){D=null;$('dlg').close();$('dlg').innerHTML='';$('dlg').className
 function leave(){if(saving)return;const dirty=$('dlg').querySelector('form')&&D&&JSON.stringify(D)!==orig,d=D,k=kind,o=orig;shut();if(dirty)toast('Changes discarded','Undo',()=>{kind=k;D=d;months={};paint();orig=o})}
 
 /* ---------- a family is one entry: listed, opened, edited and invited together ---------- */
+/* ---------- RSVP links: each family gets its own page, and their answers land in the planner ---------- */
+const FK=['haldi','wedding','reception'],FULL=['Haldi & Mehendi','Wedding','Reception'];
+/* someone who is coming, but told us they'll miss this one */
+const skips=(g,k)=>g.status===2&&!!g.replies&&FK.some(x=>g.replies[x]===true)&&g.replies[k]===false;
+const details=()=>S.entries.find(e=>e.id==='rsvp-details')||{};
+const MSG=[n=>`Hi ${n}! ❤️
+
+We're getting married, and we couldn't imagine celebrating without you!
+
+From the Haldi and Mehendi to the wedding in Pune and the reception in Mumbai, we'd love for you to be part of every little moment, including all the inevitable wedding chaos.
+
+📍 Pune & Mumbai
+📅 December 2027
+
+As we begin planning, please let us know which celebrations you'll be joining us for, where you'll be travelling from and whether you'll need accommodation in either city.
+
+[RSVP Link]
+
+We can't wait to celebrate with you!
+
+With love,
+Shreya & Varun`,n=>`Hi ${n}! ❤️
+
+We're tying the knot this December 2027, and we'd love to have you celebrate this special occasion with us!
+
+Join us for our wedding celebrations in Pune, followed by our reception in Mumbai.
+
+📍 Pune & Mumbai
+📅 December 2027
+
+To help us make arrangements, please let us know which celebrations you'll be attending and whether you'll require accommodation in either city.
+
+[RSVP Link]
+
+Looking forward to celebrating together!
+
+With love,
+Shreya & Varun`,n=>`Hi ${n}! ❤️
+
+We're getting married, and a celebration wouldn't be complete without good food, great company and the people we love!
+
+We'd be delighted to have you join us for our wedding reception in Mumbai this December 2027.
+
+📍 Mumbai
+📅 December 2027
+
+Please let us know if you'll be joining us and whether you'll require accommodation.
+
+[RSVP Link]
+
+Come hungry and ready to celebrate!
+
+With love,
+Shreya & Varun`];
+const newToken=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g,'x').replace(/\//g,'y');
+/* keep the link a family already has, unless someone who left for another family still carries it */
+const tokenFor=h=>h.map(g=>g.rsvp).find(t=>t&&!G().some(o=>o.rsvp===t&&!h.some(x=>x.id===o.id)))||newToken();
+const rsvpUrl=t=>new URL('rsvp.html',location.href.split('#')[0]).href+'#'+t;
+/* nothing can be sent until the link really opens */
+async function ready4(h,t){const box=$('lk');const mineStill=()=>$('lk')===box;
+ try{await Promise.all(h.filter(g=>g.rsvp!==t).map(g=>put('guests',g.id,{rsvp:t})));await window.claude.rsvp(t);if(!mineStill())return;D.ok=true;box.hidden=true;$('dlg').querySelectorAll('[data-wait]').forEach(b=>b.disabled=false);links()}
+ catch(e){if(mineStill())box.textContent=e?.code==='setup'?'The RSVP page isn’t set up in Supabase yet, so this can’t be sent.':'Their RSVP link couldn’t be made. Close this and try again.'}}
+const repliesOf=h=>FK.map((k,i)=>[FULL[i],h.filter(g=>typeof g.replies?.[k]==='boolean'),k]).filter(x=>x[1].length).map(([n,l,k])=>{const y=l.filter(g=>g.replies[k]);return`<dt>${esc(n)}</dt><dd>${!y.length?'Can’t make it':l.length===1?'Coming':y.length===l.length?'Everyone':esc(listed(y.map(g=>g.name.split(' ')[0])))}</dd>`}).join('');
+/* date, time and venue shown on the RSVP page */
+function editDetails(){const d=details();kind='rsvp';months={};D={name:'x'};for(const k of FK){const e=eventsOf(k)[0],v=d[k]||{date:e?.date,time:e?.time,place:e?.place};D[k+'Date']=v.date||'';D[k+'Time']=v.time||'';D[k+'Place']=v.place||''}paint();orig=JSON.stringify(D)}
+async function saveDetails(){if(saving)return;saving=true;const o={kind:'rsvp'};for(const k of FK)o[k]={date:D[k+'Date'],time:D[k+'Time'],place:D[k+'Place'].trim()};
+ try{await put('entries','rsvp-details',o,true);saving=false;shut();toast('RSVP page updated')}catch(e){saving=false;$('ferr').textContent=why(e);$('ferr').hidden=false}}
 const whole=g=>households(kin(g))[0];
 const label=h=>h.length>1?h[0].group:h[0].name;
 const grown=h=>h.some(g=>!g.infant)?h.filter(g=>!g.infant):h;
@@ -577,16 +647,16 @@ function detail(g,open){const h=whole(g),many=h.length>1,r=reply(h);g=h[0];hold(
  show(`${head(label(h))}<div class="detailhead"><i>${ini(g.name)}</i><div>${uniq(h.map(p=>tierName(p.tier))).join(' / ')}<small class="familyname">${party(h)}</small></div></div>
 <dl>${many?`<dt>Family</dt><dd>${h.map(p=>esc(p.name)+(age(p)?` <small>${esc(age(p))}</small>`:'')).join('<br>')}</dd>`:age(g)?`<dt>Age</dt><dd>${esc(age(g))}</dd>`:''}${!many&&g.solo?'<dt>Room</dt><dd>Separate room</dd>':''}<dt>Travelling from</dt><dd>${esc(uniq(h.map(from)).join(' / ')||'Unknown')}</dd><dt>Stay</dt><dd>${st.length>1?h.map(p=>esc(p.name.split(' ')[0]+' · '+stayTxt(p))).join('<br>'):esc(st[0])}</dd></dl>
 <details><summary>Arrival in India</summary><p>${esc([nice(ar.arriveDate),ar.arriveTime&&clock(ar.arriveTime)+' IST'].filter(Boolean).join(' at ')||'Arrival to confirm')}<br>${esc(ar.airport||'Airport to confirm')}</p></details>
-<dl><dt>WhatsApp</dt><dd>${nums.map(p=>esc((many?p.name.split(' ')[0]+' ':'')+p.phone)).join('<br>')||'Not added'}</dd><dt>Email</dt><dd>${mails.map(p=>esc(p.email)).join('<br>')||'Not added'}</dd></dl>
+${repliesOf(h)?`<dl>${repliesOf(h)}</dl>`:''}<dl><dt>WhatsApp</dt><dd>${nums.map(p=>esc((many?p.name.split(' ')[0]+' ':'')+p.phone)).join('<br>')||'Not added'}</dd><dt>Email</dt><dd>${mails.map(p=>esc(p.email)).join('<br>')||'Not added'}</dd></dl>
 <button class="secondary" data-a="edit" data-v="${esc(g.id)}">Edit ${many?'family':'guest'}</button><div class="gl det">${menu('status',many?'RSVP for everyone':'RSVP',[...r.mixed?[['','Replies differ']]:[],...RSVP.map((r,i)=>[i,r])])}</div>${many?`<details ${open||r.mixed?'open':''}><summary>Someone replied differently?</summary><div class="gl det">${h.map(p=>`<label class="r"><span>${esc(p.name)}</span><select data-one="${esc(p.id)}">${RSVP.map((t,i)=>`<option value="${i}" ${p.status===i?'selected':''}>${p.infant&&!i?'With family':t}</option>`).join('')}</select></label>`).join('')}</div></details>`:''}
 ${h.every(p=>p.infant)?'':`<button class="wide" data-a="send" data-v="${esc(g.id)}">${ic('send')}Prepare RSVP request</button>`}`);fam(g.side)}
 /* under-5s keep following the family's reply */
 const setAll=(ids,v)=>Promise.all(G().filter(g=>ids.includes(g.id)).map(g=>put('guests',g.id,{status:g.infant&&ids.length>1?0:v})));
 function send(g){const h=whole(g),many=h.length>1;g=h[0];if(!h.some(p=>p.tier>=0)){editFamily(g);toast('Choose a category first, so the invitation is right.');return}hold(h);
  const hi=!many?g.name:h.length>5?firsts(h)[0]+' and family':listed(firsts(h)),tier=Math.min(...h.map(p=>p.tier).filter(t=>t>=0)),nums=grown(h).filter(p=>p.phone),mail=h.filter(p=>p.email).map(p=>p.email);D.mail=mail.join(',');
- const m=`Hi ${hi}! We’d love to have you${many?' all':''} at ${['Haldi, Mehendi and our wedding in Pune, followed by our reception in Mumbai','our wedding in Pune and reception in Mumbai','our reception in Mumbai'][tier]} in December 2027. Exact dates and venues will follow. Could you let us know ${many?'who':'if you'} can join us and where you’ll be travelling from? ${tier===2?'Will you need accommodation in Mumbai? If so, for how many days?':'Will you need accommodation in Pune, Mumbai or both? Please let us know how many days in each city.'}\n\nWith love,\nVarun & Shreya`;
- show(`${head('RSVP request','open')}<p>${esc(label(h))} · ${TIERS[tier][0]}</p><textarea id="msg" aria-label="Invitation">${esc(m)}</textarea><div class="grid">${nums.length?nums.map(p=>`<a class="wa" data-p="${esc(p.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">${ic('chat')}WhatsApp${nums.length>1?' '+esc(p.name.split(' ')[0]):''}</a>`).join(''):`<button disabled>${ic('chat')}WhatsApp</button>`}${mail.length?`<a id="em">${ic('mail')}Email</a>`:`<button disabled>${ic('mail')}Email</button>`}</div><button class="link" data-a="copy">${ic('copy')}<span>Copy message</span></button><small>${many?'One request covers the whole family. ':''}Send in your app, then mark sent here. Record replies manually. Add missing contact details to enable a channel.</small>${reply(h).s<2?'<button class="wide" data-a="sent">Mark as sent</button>':''}`);fam(g.side);links()}
-function links(){const t=encodeURIComponent($('msg').value);$('dlg').querySelectorAll('.wa').forEach(a=>a.href='https://wa.me/'+a.dataset.p+'?text='+t);if($('em'))$('em').href='mailto:'+encodeURIComponent(D.mail).replace(/%40/g,'@').replace(/%2C/g,',')+'?subject=Wedding%20RSVP&body='+t}
+ const t=tokenFor(h),m=MSG[tier](hi).replace('[RSVP Link]',rsvpUrl(t)),miss=FK.slice(tier).some(k=>{const d=details()[k];return!d?.date||!d.time||!d.place});
+ show(`${head('RSVP request','open')}<p>${esc(label(h))} · ${TIERS[tier][0]}</p><textarea id="msg" aria-label="Invitation">${esc(m)}</textarea><p class="lk" id="lk" role="status">Preparing their RSVP link…</p><div class="grid">${nums.length?nums.map(p=>`<a class="wa" data-p="${esc(p.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">${ic('chat')}WhatsApp${nums.length>1?' '+esc(p.name.split(' ')[0]):''}</a>`).join(''):`<button disabled>${ic('chat')}WhatsApp</button>`}${mail.length?`<a id="em">${ic('mail')}Email</a>`:`<button disabled>${ic('mail')}Email</button>`}</div><button class="link" data-a="copy" data-wait disabled>${ic('copy')}<span>Copy message</span></button><small>${many?'One request covers the whole family. ':''}Send it, then mark it as sent. Their answers appear here by themselves.</small><button class="link" data-a="rsvpinfo">${miss?'Add dates, times and venues':'Edit dates, times and venues'}</button>${reply(h).s<2?'<button class="wide" data-a="sent" data-wait disabled>Mark as sent</button>':''}`);fam(g.side);ready4(h,t)}
+function links(){if(!D?.ok)return;const t=encodeURIComponent($('msg').value);$('dlg').querySelectorAll('.wa').forEach(a=>a.href='https://wa.me/'+a.dataset.p+'?text='+t);if($('em'))$('em').href='mailto:'+encodeURIComponent(D.mail).replace(/%40/g,'@').replace(/%2C/g,',')+'?subject=Wedding%20RSVP&body='+t}
 /* the same form as adding, already filled in with everyone */
 function editFamily(g){const h=whole(g),d=clone(h[0]);d.mem=h.map(p=>p.id);d.was=clone(h[0]);d.n0=h.length;d.extra=h.slice(1).map(p=>({id:p.id,name:p.name,infant:p.infant,senior:p.senior,had:p.phone}));
  d.nums=h.slice(1).flatMap((p,i)=>p.phone&&!p.infant?[{who:String(i),...splitPhone(p.phone)}]:[]);d.own=d.gauto===false;form('guests',d)}
@@ -605,7 +675,7 @@ async function saveFamily(o,ex,tel,m){const eq=(a,b)=>JSON.stringify(a)===JSON.s
 const reset=()=>Object.assign(F,{q:'',side:'',fn:-1,tier:-1,rsvp:0,sub:-1,stay:'',find:false,panel:false});
 const sample=()=>[['Aditi Rao','Rao family',0,'Mumbai','yes',{Pune:'2'},2],['Arjun Shah','',1,'Pune','no',{},1],['Diya Patel','College friends',2,'USA','yes',{Mumbai:'3'},0],['Kabir Mehta','',0,'Other','unknown',{},3],['Mira Joshi','College friends',1,'Canada','yes',{Pune:'1',Mumbai:'1'},2],['Neha Desai','',2,'Mumbai','unknown',{},0]].map(([name,group,tier,origin,stay,d,status],i)=>({...blank.guests(),id:'demo'+i,name,group,tier,origin,other:origin==='Other'?'London':'',stay,status,side:i%2?'Varun':'Shreya',stays:Object.fromEntries(CITY.map(c=>[c,{on:!!d[c],days:d[c]||'',booked:false}]))}));
 const A={
-compose,sendmsg:sendMsg,pushon:pushOn,pushoff:pushOff,homehow:homeSheet,later(v){snooze(v,7);shut()},async install(){const i=N.install;N.install=null;shut();i.prompt();const c=await i.userChoice;snooze('ask-home',c.outcome==='accepted'?365:7)},gotit(v){markSeen([v]);render()},unsend(v){const n=S.notices.find(n=>n.id===v);quick(del('notices',v).then(()=>toast('Message removed','Undo',()=>{const{id,...d}=n;quick(put('notices',v,d,true))})))},cat(v){F.fn=F.fn===+v?-1:+v;render();if(F.fn>=0)$('lh')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})},bell(){location.hash=view==='reminders'?'guests':'reminders'},panel(){F.panel=!F.panel;if(F.panel&&!F.q.trim())F.find=false;render()},fside(v){F.side=F.side===v?'':v;render()},fstay(v){F.stay=F.stay===v?'':v;render()},pick(v){if(!D)return;const id=D.id;D.status=+v;quick(put('guests',id,{status:+v}).then(()=>shut()))},find(){F.find=!F.find;F.q='';if(F.find)F.panel=false;render();($('q')||$('find'))?.focus()},plan(){F.rooms=!F.rooms;F.fams={};render()},shownone(v,b){F.none=b.getAttribute('aria-expanded')!=='true';render()},showbooked(){F.booked=!F.booked;render()},
+compose,sendmsg:sendMsg,pushon:pushOn,pushoff:pushOff,homehow:homeSheet,later(v){snooze(v,7);shut()},async install(){const i=N.install;N.install=null;shut();i.prompt();const c=await i.userChoice;snooze('ask-home',c.outcome==='accepted'?365:7)},gotit(v){markSeen([v]);render()},unsend(v){const n=S.notices.find(n=>n.id===v);quick(del('notices',v).then(()=>toast('Message removed','Undo',()=>{const{id,...d}=n;quick(put('notices',v,d,true))})))},cat(v){F.fn=F.fn===+v?-1:+v;render();if(F.fn>=0)$('lh')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})},rsvpinfo(){editDetails()},bell(){location.hash=view==='reminders'?'guests':'reminders'},panel(){F.panel=!F.panel;if(F.panel&&!F.q.trim())F.find=false;render()},fside(v){F.side=F.side===v?'':v;render()},fstay(v){F.stay=F.stay===v?'':v;render()},pick(v){if(!D)return;const id=D.id;D.status=+v;quick(put('guests',id,{status:+v}).then(()=>shut()))},find(){F.find=!F.find;F.q='';if(F.find)F.panel=false;render();($('q')||$('find'))?.focus()},plan(){F.rooms=!F.rooms;F.fams={};render()},shownone(v,b){F.none=b.getAttribute('aria-expanded')!=='true';render()},showbooked(){F.booked=!F.booked;render()},
 bookcity(v,b){const c=b.dataset.c,ids=v.split(','),on=b.getAttribute('aria-pressed')!=='true',was=new Map(G().filter(g=>ids.includes(g.id)).map(g=>[g.id,g.stays[c].booked])),h=G().find(g=>g.id===ids[0]);quick(setBooked(ids,g=>cities(g).includes(c)?[[c,on]]:[]).then(()=>toast(`${c} ${on?'booked':'not booked'} for ${h.group||h.name}`,'Undo',()=>quick(setBooked(ids,g=>cities(g).includes(c)?[[c,was.get(g.id)]]:[])))))},
 tickcity(v,b){const c=b.dataset.c,on=b.getAttribute('aria-checked')!=='true',fam=b.dataset.fam.split(','),g=G().find(g=>g.id===v),last=!on&&!G().some(p=>fam.includes(p.id)&&p.status!==3&&cities(p).some(x=>p.id!==v||x!==c));quick(setStays(fam,p=>p.id===v?[[c,on]]:[]).then(back=>last&&toast(`No stay needed for ${g.group||g.name}`,'Undo',back)))},
 tickall(v){const fam=v.split(','),h=G().filter(g=>fam.includes(g.id)),on=!allOn(h);quick(setStays(fam,g=>(on?invited(g):CITY).filter(c=>cities(g).includes(c)!==on).map(c=>[c,on])).then(back=>on||toast(`No stay needed for ${h[0].group||h[0].name}`,'Undo',back)))},famopen(v,b){for(const id of v.split(','))F.fams[id]=b.dataset.s;render()},famshut(v){const l=v.split(',');for(const id of l)delete F.fams[id];render();$('f-'+l[0])?.focus({preventScroll:true})},

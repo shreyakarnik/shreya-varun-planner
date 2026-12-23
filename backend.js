@@ -65,5 +65,8 @@ addEventListener('hashchange', () => { const c = codeIn(location.hash); if (c) {
 /* messages go through the "notify" function in Supabase, which checks the same password */
 const notify = async body => { let r; try { r = await fetch(base + '/functions/v1/notify', { method: 'POST', headers: { apikey: key, 'x-planner-code': code, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) } catch { throw { code: 'net' } }
   if (!r.ok) throw { code: r.status === 404 || r.status === 401 ? 'setup' : 'net' }; return r.json() };
-window.claude = { use: async () => { await ready(); return db }, me: () => mine, notify, refresh: () => pull().catch(() => {}) };
+/* does this family's RSVP link open? */
+const rsvp = async t => { let r; try { r = await fetch(base + '/rest/v1/rpc/rsvp_open', { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify({ t }) }) } catch { throw { code: 'net' } }
+  if (r.status === 404) throw { code: 'setup' }; if (!r.ok || !await r.json()) throw { code: 'net' } };
+window.claude = { rsvp, use: async () => { await ready(); return db }, me: () => mine, notify, refresh: () => pull().catch(() => {}) };
 })();
