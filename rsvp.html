@@ -32,7 +32,7 @@ button{font:700 16px DM,Arial,sans-serif;cursor:pointer;border:0;color:inherit}.
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const FN=[['haldi','Haldi & Mehendi',0,'Pune'],['wedding','Wedding',1,'Pune'],['reception','Reception',2,'Mumbai']],HOME=['Mumbai','Pune','USA','Canada','Other'];
 let inv=null,A=null;
-const call=async(fn,b)=>{const r=await fetch(base+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0;return r.json()};
+const call=async(fn,b)=>{const r=await fetch(base+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw 0;const x=await r.text();return x?JSON.parse(x):null};
 const listed=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l.at(-1);
 /* first names, unless two people share one */
 const short=p=>{const f=p.name.split(' ')[0];return inv.people.filter(x=>x.name.split(' ')[0]===f).length>1?p.name:f};
