@@ -128,6 +128,11 @@ body.sheeting{overflow:hidden}body.sheeting main{visibility:hidden}
 @media(max-width:740px){.list .item:has(>.pill){display:block;position:relative}.item>.person:has(.people){width:100%;padding:14px 0 14px 54px;gap:1px}.item>.person:has(.people) i{top:16px}.item>.person:has(.people) .identity{padding-right:104px}.item>.pill{position:absolute;top:10px;right:0}.item .people small{display:none}.item .identity small,.item .travel,.item .travel small{font-size:13px}.item .people:not(:has(.care)){display:none}}
 .item .travel{color:var(--ink)}.item .travel small{color:var(--muted)}@media(max-width:740px){.item .travel small.arr{display:block}.item .travel small.arr:before{content:none}}
 .lodging,.lodging *{font-weight:400!important}
+@media(min-width:741px){.list .columns,.list .item:has(>.pill){grid-template-columns:minmax(0,1.33fr) minmax(0,.75fr) minmax(0,1.35fr) 104px;column-gap:18px}.item>.person:has(.people){column-gap:18px;align-items:start;padding:18px 0}
+.item>.person:has(.people) i{top:18px;transform:none}.item>.pill{align-self:start;margin-top:20px}.item .people small:first-child{line-height:20px;padding-top:2px}.item>.person:has(.people) .identity{padding-left:60px}.item .identity b{display:block;line-height:24px;position:relative;top:1px}.item .identity small{display:block;line-height:20px}
+.item .travel,.item .people{line-height:24px}.item .travel small,.item .people small{display:block;line-height:20px}.item .people .care{line-height:20px;margin:0}.item .people .care:first-child{margin-top:2px}.item .people .care::before{margin-top:7px}}
+@media(min-width:981px){.list .columns,.list .item:has(>.pill){grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr) minmax(0,1fr) 112px;column-gap:40px}.item>.person:has(.people){column-gap:40px}}
+.list .columns{min-height:0;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px;font-weight:400;color:var(--muted)}.list .columns span{font-weight:400}.list .columns span:last-child{text-align:right}
 </style></head><body>
 <main><header><div class="top"><div class="brand"><img alt="" width="46" height="46" src="img/logo.svg"><div class="names"><span>Varun &amp; Shreya</span><small>December 2027 · Pune &amp; Mumbai</small></div></div><button class="top-reminder" id="bell" data-a="bell"></button></div></header>
 <div class="content" id="view"><p>Loading…</p></div>
