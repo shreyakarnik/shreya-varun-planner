@@ -62,5 +62,8 @@ const ready = async () => {
   const o = document.getElementById('out'); o.hidden = false;
   o.onclick = async () => { const l = location.origin + location.pathname; try { await navigator.clipboard.writeText(l); o.textContent = 'Website link copied' } catch { prompt('Website link', l) } setTimeout(() => o.textContent = 'Copy website link', 2500) } };
 addEventListener('hashchange', () => { const c = codeIn(location.hash); if (c) { store.set(c); history.replaceState(null, '', location.pathname + '#guests'); location.reload() } });
-window.claude = { use: async () => { await ready(); return db } };
+/* messages go through the "notify" function in Supabase, which checks the same password */
+const notify = async body => { let r; try { r = await fetch(base + '/functions/v1/notify', { method: 'POST', headers: { apikey: key, 'x-planner-code': code, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) } catch { throw { code: 'net' } }
+  if (!r.ok) throw { code: r.status === 404 || r.status === 401 ? 'setup' : 'net' }; return r.json() };
+window.claude = { use: async () => { await ready(); return db }, me: () => mine, notify, refresh: () => pull().catch(() => {}) };
 })();

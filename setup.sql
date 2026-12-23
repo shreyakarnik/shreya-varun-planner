@@ -7,14 +7,14 @@ create table if not exists public.planner_code (
   code text not null default replace(gen_random_uuid()::text, '-', '')
 );
 create table if not exists public.planner_docs (
-  collection text not null check (collection in ('guests', 'entries', 'tasks', 'people')),
+  collection text not null check (collection in ('guests', 'entries', 'tasks', 'people', 'notices')),
   id text not null check (length(id) between 1 and 200),
   data jsonb not null check (jsonb_typeof(data) = 'object' and length(data::text) < 20000),
   primary key (collection, id)
 );
 
 alter table public.planner_docs drop constraint if exists planner_docs_collection_check;
-alter table public.planner_docs add constraint planner_docs_collection_check check (collection in ('guests', 'entries', 'tasks', 'people'));
+alter table public.planner_docs add constraint planner_docs_collection_check check (collection in ('guests', 'entries', 'tasks', 'people', 'notices'));
 
 alter table public.planner_code enable row level security;
 alter table public.planner_docs enable row level security;
