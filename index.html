@@ -180,7 +180,7 @@ const G=()=>{const l=G0();if(!l.some(unset))return l;const S1=new Map,T1=new Map
  return l.map(g=>{const k=norm(g.group);if(!k||!unset(g))return g;const s=S1.get(k),t=T1.get(k);return{...g,side:g.side||s?.side||'',...(g.tier<0&&t?{tier:t.tier,...(g.stay==='unknown'?{stay:t.stay,stays:t.stays}:{})}:{})}})};
 const heads=l=>l.filter(g=>!g.infant).length;
 const party=l=>{const n=heads(l),k=l.length-n;return[n&&pl(n,'guest'),k&&k+' under 5'].filter(Boolean).join(' + ')};
-const FNS=['Haldi, Mehendi Functions','Wedding Function','Reception'],atFn=(g,i)=>g.tier>=0&&g.tier<=i&&g.status!==3&&!skips(g,FK[i]);
+const FNS=['Haldi Mehendi','Wedding','Reception'],atFn=(g,i)=>g.tier>=0&&g.tier<=i&&g.status!==3&&!skips(g,FK[i]);
 const catCounts=l=>{const no=heads(l.filter(g=>g.tier===-1));return`<section class="cats" aria-label="People at each function"><div>${FNS.map((t,i)=>{const m=l.filter(g=>atFn(g,i)),k=m.length-heads(m);return`<button id="cat-${i}" data-a="cat" data-v="${i}" aria-pressed="${F.fn===i}"><span>${t}</span><strong>${heads(m)}</strong>${k?`<small>+ ${k} under 5</small>`:''}</button>`}).join('')}</div>${no?`<p>${no} more without a category yet</p>`:''}</section>`};
 const tierName=t=>TIERS[t]?.[0]||'';
 const cities=g=>g.stay==='yes'?CITY.filter(c=>g.stays[c].on):[];
