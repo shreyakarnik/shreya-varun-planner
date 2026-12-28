@@ -3,7 +3,7 @@
 <title>RSVP · Varun &amp; Shreya</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#eeeeec">
-<meta property="og:title" content="You’re invited! Varun &amp; Shreya"><meta property="og:description" content="December 2027. Please tap to RSVP."><meta property="og:image" content="https://shreyakarnik.github.io/shreya-varun-planner/img/app-512.png">
+<meta property="og:title" content="RSVP · Varun &amp; Shreya’s wedding"><meta property="og:description" content="You’re invited! Tap here to let us know."><meta property="og:image" content="https://shreyakarnik.github.io/shreya-varun-planner/img/app-512.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="img/logo.svg"><link rel="apple-touch-icon" href="img/app-180.png">
 <style>
@@ -36,6 +36,7 @@ const call=async(fn,b)=>{const r=await fetch(base+'/rest/v1/rpc/'+fn,{method:'PO
 const listed=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l.at(-1);
 /* first names, unless two people share one */
 const short=p=>{const f=p.name.split(' ')[0];return inv.people.filter(x=>x.name.split(' ')[0]===f).length>1?p.name:f};
+const real=n=>/^\p{L}/u.test(n.trim())&&!/^(guests?|plus|tb[adc]|unknown|name|family|friends?|wife|husband|spouse|partner|fianc[eé]e?|kids?|child(ren)?|baby|n\/?a)\b/i.test(n.trim()),named=()=>inv.people.filter(p=>real(p.name));
 const asked=f=>inv.people.filter(p=>p.tier<=f[2]&&!(p.norec&&f[0]==='reception')),mine=()=>FN.filter(f=>asked(f).length);
 const day=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),clock=t=>{const h=+t.slice(0,2);return(h%12||12)+t.slice(2,5)+(h<12?' am':' pm')};
 const facts=f=>{const d=inv.details?.[f[0]]||{};return`<p class="facts">${d.date?esc(day(d.date)):'December 2027. Date to follow.'}${d.time?`<br>${esc(clock(d.time))}`:''}<br>${d.place?`<a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(d.place)}" target="_blank" rel="noopener">${esc(d.place)}</a>`:`${f[3]}. Venue to follow.`}</p>`};
@@ -48,7 +49,7 @@ function start(d){inv={...d,people:d.people.filter(p=>typeof p.tier==='number')}
  inv.people.some(p=>p.replies)?done(true):form()}
 const radio=(n,v,on,t)=>`<label class="pick"><input type="radio" name="${n}" value="${v}" ${on?'checked':''}><span>${t}</span></label>`;
 function form(){const fs=mine(),one=fs.length===1,travel=inv.people.some(p=>p.tier===0);
- app.innerHTML=`<div class="hi"><h2>Dear ${esc(inv.people.length>6?short(inv.people[0])+' and family':listed(inv.people.map(short)))}</h2><p>${one?'We’d love to celebrate with you. Can you make it?':'Which celebrations will you be joining us for?'}</p></div>
+ app.innerHTML=`<div class="hi"><h2>${named().length?'Dear '+esc(named().length>6?short(named()[0])+' and family':listed(named().map(short))):'Hello!'}</h2><p>${one?'We’d love to celebrate with you. Can you make it?':'Which celebrations will you be joining us for?'}</p></div>
 <form novalidate>${fs.map(f=>{const k=f[0],a=A.fn[k],l=asked(f);return`<section class="card" id="c-${k}"><h3 id="h-${k}" tabindex="-1">${esc(f[1])}</h3>${facts(f)}<div class="two" role="radiogroup" aria-labelledby="h-${k}">${radio(k,'yes',a.yes===true,'Yes!')}${radio(k,'no',a.yes===false,'Regretfully, no')}</div>${l.length>1?`<div class="who" id="w-${k}" role="group" aria-label="Who is coming to ${esc(f[1])}"><p>Who’s coming?</p><div class="chips">${l.map(p=>`<label class="chip"><input type="checkbox" data-w="${k}" value="${esc(p.id)}" ${a.who.has(p.id)?'checked':''}><span>${esc(short(p))}</span></label>`).join('')}</div></div>`:''}<p class="err" id="e-${k}" hidden></p></section>`}).join('')}
 <section class="card" id="c-stay"><h3 id="h-stay" tabindex="-1">Will you need accommodation?</h3>${['Pune','Mumbai'].map(c=>`<div class="stayrow" id="s-${c}"><span id="l-${c}">In ${c}</span><div class="two" role="radiogroup" aria-labelledby="l-${c}">${radio('stay-'+c,'yes',A.stay[c]===true,'Yes')}${radio('stay-'+c,'no',A.stay[c]===false,'No')}</div></div>`).join('')}<p class="err" id="e-stay" hidden></p></section>
 ${travel?`<section class="card" id="c-home"><h3 id="h-home" tabindex="-1">Where will you be travelling from?</h3><div class="chips" role="radiogroup" aria-labelledby="h-home" style="margin-top:18px">${HOME.map(h=>`<label class="chip"><input type="radio" name="home" value="${h}" ${A.origin===h?'checked':''}><span>${h==='Other'?'Somewhere else':h}</span></label>`).join('')}</div><input type="text" id="other" maxlength="100" aria-label="City or country" placeholder="City or country" value="${esc(A.other)}" autocomplete="off"><p class="err" id="e-home" hidden></p></section>`:''}
