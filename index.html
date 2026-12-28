@@ -669,10 +669,11 @@ async function ready4(h,t){const box=$('lk');const mineStill=()=>$('lk')===box;
 const realName=n=>/^\p{L}/u.test(n.trim())&&!/^(guests?|plus|tb[adc]|unknown|name|family|friends?|wife|husband|spouse|partner|fianc[eé]e?|kids?|child(ren)?|baby|n\/?a)\b/i.test(n.trim());
 /* placeholders like "+1" are skipped */
 const hiName=h=>{const p=[...grown(h),...h].find(g=>realName(g.name));if(!p)return'there';const w=p.name.trim().split(/\s+/);return/^(mr|mrs|ms|dr|prof)\.?$/i.test(w[0])&&w[1]?w[0]+' '+w[1]:w[0]};
-/* everyone in the family with a real name; first names, unless two people share one */
-const allNames=h=>{const l=h.filter(g=>realName(g.name)),f=l.map(g=>hiName([g]));return listed(l.map((g,i)=>f.filter(x=>x===f[i]).length>1?g.name.trim():f[i]))};
-/* swaps only the greeting, so anything typed into the message stays */
-function nameAll(on){const h=G().filter(g=>D.mem.includes(g.id)).sort((a,b)=>(a.ord||0)-(b.ord||0)),m=$('msg'),hi=`Hi ${on?allNames(h):hiName(h)}!`;m.value=/^Hi [^\n!]*!/.test(m.value)?m.value.replace(/^Hi [^\n!]*!/,()=>hi):hi+'\n\n'+m.value;links()}
+/* everyone else in the family with a real name; first names, unless two people share one */
+const restOf=h=>{const l=h.filter(g=>realName(g.name)),f=l.map(g=>hiName([g])),lead=l.indexOf([...grown(h),...h].find(g=>realName(g.name)));return l.map((g,i)=>f.filter(x=>x===f[i]).length>1?g.name.trim():f[i]).filter((_,i)=>i!==lead)};
+/* adds or removes one line under the greeting, so anything typed into the message stays */
+const FAMLINE=/We'd love to have you[^\n]* with us!\n\n/;
+function nameAll(on){const h=G().filter(g=>D.mem.includes(g.id)).sort((a,b)=>(a.ord||0)-(b.ord||0)),m=$('msg'),t=m.value.replace(FAMLINE,''),line=`We'd love to have ${listed(['you',...restOf(h)])} with us!\n\n`,i=/^Hi [^\n]*\n+/.exec(t)?.[0].length||0;m.value=on?t.slice(0,i)+line+t.slice(i):t;links()}
 const LINK='RSVP here 👉 ';
 /* pasted into an email, the link is the word RSVP; WhatsApp takes the plain text, where the address has to show */
 async function copyMsg(){const t=$('msg').value,html='<div>'+esc(t).replace(/(?:RSVP here 👉 )?(https:\/\/\S+|http:\/\/localhost\S+)/g,'<a href="$1">RSVP</a>').replace(/\n/g,'<br>')+'</div>';
