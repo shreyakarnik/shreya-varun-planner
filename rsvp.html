@@ -36,7 +36,7 @@ const call=async(fn,b)=>{const r=await fetch(base+'/rest/v1/rpc/'+fn,{method:'PO
 const listed=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l.at(-1);
 /* first names, unless two people share one */
 const short=p=>{const f=p.name.split(' ')[0];return inv.people.filter(x=>x.name.split(' ')[0]===f).length>1?p.name:f};
-const asked=f=>inv.people.filter(p=>p.tier<=f[2]),mine=()=>FN.filter(f=>asked(f).length);
+const asked=f=>inv.people.filter(p=>p.tier<=f[2]&&!(p.norec&&f[0]==='reception')),mine=()=>FN.filter(f=>asked(f).length);
 const day=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),clock=t=>{const h=+t.slice(0,2);return(h%12||12)+t.slice(2,5)+(h<12?' am':' pm')};
 const facts=f=>{const d=inv.details?.[f[0]]||{};return`<p class="facts">${d.date?esc(day(d.date)):'December 2027. Date to follow.'}${d.time?`<br>${esc(clock(d.time))}`:''}<br>${d.place?`<a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(d.place)}" target="_blank" rel="noopener">${esc(d.place)}</a>`:`${f[3]}. Venue to follow.`}</p>`};
 const goes=k=>A.fn[k]?.yes===true&&A.fn[k].who.size>0;
@@ -44,7 +44,7 @@ const cities=()=>[['Pune',goes('haldi')||goes('wedding')],['Mumbai',goes('recept
 function start(d){inv={...d,people:d.people.filter(p=>typeof p.tier==='number')};if(!inv.people.length)return none();
  A={fn:{},stay:{...d.answer?.stay},origin:d.answer?.origin||'',other:d.answer?.other||''};
  for(const f of mine()){const l=asked(f),r=l.filter(p=>typeof p.replies?.[f[0]]==='boolean'),y=l.filter(p=>p.replies?.[f[0]]===true);A.fn[f[0]]={yes:r.length?y.length>0:null,who:new Set((r.length&&y.length?y:l).map(p=>p.id))}}
- document.getElementById('top').textContent='December 2027 · '+(mine().length>1?'Pune & Mumbai':'Mumbai');
+ document.getElementById('top').textContent='December 2027 · '+[...new Set(mine().map(f=>f[3]))].join(' & ');
  inv.people.some(p=>p.replies)?done(true):form()}
 const radio=(n,v,on,t)=>`<label class="pick"><input type="radio" name="${n}" value="${v}" ${on?'checked':''}><span>${t}</span></label>`;
 function form(){const fs=mine(),one=fs.length===1,travel=inv.people.some(p=>p.tier===0);
@@ -64,7 +64,7 @@ app.addEventListener('submit',async e=>{e.preventDefault();let first='';const ba
  for(const f of mine()){const a=A.fn[f[0]];if(a.yes===null)bad(f[0],'Please choose yes or no.');else if(a.yes&&!a.who.size)bad(f[0],'Please choose who’s coming.')}
  const c=cities();if(c.some(x=>typeof A.stay[x]!=='boolean'))bad('stay','Please choose yes or no.');if($('c-home')&&c.length){if(!A.origin)bad('home','Please choose one.');else if(A.origin==='Other'&&!A.other.trim())bad('home','Please add your city or country.')}
  if(first){$('h-'+first).focus({preventScroll:true});$('c-'+first).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});return}
- const people={};for(const p of inv.people){people[p.id]={};for(const f of mine())if(p.tier<=f[2])people[p.id][f[0]]=A.fn[f[0]].yes&&A.fn[f[0]].who.has(p.id)}
+ const people={};for(const p of inv.people){people[p.id]={};for(const f of mine())if(asked(f).includes(p))people[p.id][f[0]]=A.fn[f[0]].yes&&A.fn[f[0]].who.has(p.id)}
  const reply={people,stay:Object.fromEntries(c.map(x=>[x,A.stay[x]]))};if(A.origin&&c.length)Object.assign(reply,{origin:A.origin,other:A.other.trim()});
  const b=$('send');b.disabled=true;b.textContent='Sending…';
  try{const r=await call('rsvp_reply',{t:token,reply});if(!r)return none();const d=r;inv={...d,people:d.people.filter(p=>typeof p.tier==='number')};done(false)}catch{b.disabled=false;b.textContent='Send RSVP';say('send','That didn’t send. Please check your connection and try again.')}});

@@ -9,14 +9,17 @@ as $$
   with fam as (
     select d.id, d.data,
       case when jsonb_typeof(d.data -> 'ord') = 'number' then (d.data ->> 'ord')::numeric else 0 end as ord,
-      case d.data ->> 'tier' when '-1' then null when '1' then 1 when '2' then 2 else 0 end as tier
+      case d.data ->> 'tier' when '-1' then null when '1' then 1 when '2' then 2 else 0 end as tier,
+      coalesce(d.data ->> 'norec', '') = 'true' as norec
     from public.planner_docs d
     where d.collection = 'guests' and length(t) between 16 and 80 and d.data ->> 'rsvp' = t
   ), known as (
-    select f.*, coalesce(f.tier, (select x.tier from fam x where x.tier is not null order by x.ord, x.id limit 1)) as invited from fam f
+    select f.*, coalesce(f.tier, l.tier) as invited,
+      coalesce(f.tier, l.tier) in (0, 1) and case when f.tier is null then l.norec else f.norec end as no_reception
+    from fam f left join lateral (select x.tier, x.norec from fam x where x.tier is not null order by x.ord, x.id limit 1) l on true
   )
   select case when count(*) = 0 then null else jsonb_build_object(
-    'people', jsonb_agg(jsonb_build_object('id', k.id, 'name', k.data ->> 'name', 'tier', k.invited, 'replies', k.data -> 'replies') order by k.ord, k.id),
+    'people', jsonb_agg(jsonb_build_object('id', k.id, 'name', k.data ->> 'name', 'tier', k.invited, 'norec', coalesce(k.no_reception, false), 'replies', k.data -> 'replies') order by k.ord, k.id),
     'answer', (select x.data -> 'answer' from fam x where x.data ? 'answer' order by x.ord, x.id limit 1),
     'details', (select e.data - 'kind' from public.planner_docs e where e.collection = 'entries' and e.id = 'rsvp-details')
   ) end from known k
@@ -43,7 +46,7 @@ begin
     mine := reply -> 'people' -> (p ->> 'id'); ans := '{}'::jsonb;
     if (p ->> 'tier')::int = 0 and jsonb_typeof(mine -> 'haldi') = 'boolean' then ans := ans || jsonb_build_object('haldi', mine -> 'haldi'); end if;
     if (p ->> 'tier')::int <= 1 and jsonb_typeof(mine -> 'wedding') = 'boolean' then ans := ans || jsonb_build_object('wedding', mine -> 'wedding'); end if;
-    if jsonb_typeof(mine -> 'reception') = 'boolean' then ans := ans || jsonb_build_object('reception', mine -> 'reception'); end if;
+    if p -> 'norec' <> 'true'::jsonb and jsonb_typeof(mine -> 'reception') = 'boolean' then ans := ans || jsonb_build_object('reception', mine -> 'reception'); end if;
     if ans = '{}'::jsonb then continue; end if;
     can := ans @> '{"haldi": true}' or ans @> '{"wedding": true}' or ans @> '{"reception": true}';
     patch := jsonb_build_object('replies', ans, 'status', case when can then 2 else 3 end, 'replied', now(), 'answer', kept);

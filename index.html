@@ -144,6 +144,7 @@ body.sheeting{overflow:hidden}body.sheeting main{visibility:hidden}
 .cats{margin-top:14px;border-radius:26px;padding:18px 0;background:linear-gradient(125deg,#ffffffa1,#ffffff36);border:1px solid #ffffffac;box-shadow:inset 0 1px 1px #ffffff9c,0 1px 2px #11111109,0 7px 20px #19191905}.cats>div{display:grid;grid-template-columns:repeat(3,1fr)}.cats button{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start;justify-items:start;justify-content:stretch;gap:0;min-width:0;height:auto;padding:0 22px;border-radius:0;background:none;color:var(--ink);text-align:left;font:15px/1.3 DM,Arial,sans-serif}.cats button+button{border-left:1px solid var(--line)}.cats strong{font:400 44px/1 var(--display);padding-top:12px}.cats small{margin:4px 0 0;color:var(--muted);font-size:13px}.cats button[aria-pressed=true] span{text-decoration:underline;text-underline-offset:4px}.cats p{margin:14px 22px 0;color:var(--muted);font:13px/1.4 DM,Arial,sans-serif}.families.big+.cats+.lodging{margin-top:14px;padding-bottom:18px}.cats+.lodging:has(.plan-toggle){padding-bottom:10px}
 @media(max-width:740px){.cats{margin-top:10px;border-radius:24px;padding:16px 0}.cats button{padding:0 8px 0 14px;font-size:13px}.cats button:first-child{padding-left:18px}.cats strong{font-size:36px}.cats p{margin:12px 18px 0}}
 .lk{margin:10px 2px;font:14px/1.45 DM,Arial,sans-serif;color:var(--muted)}#dlg .grid a:not([href]){opacity:.45;pointer-events:none}#dlg button:disabled{opacity:.45}.fh{font:400 21px/1.2 var(--display);margin:26px 0 6px}.rsvpinfo{display:block;margin:26px auto 0}#dlg .overlay #msg,#msg{min-height:240px}
+#dlg .norec{display:flex;align-items:center;justify-content:space-between;min-height:58px;margin:0;padding:0 2px;font:16px DM,Arial,sans-serif;cursor:pointer;border-bottom:1px solid var(--line)}#dlg .norec .ck{justify-items:end;min-width:44px}
 </style></head><body>
 <main><header><div class="top"><div class="brand"><img alt="" width="46" height="46" src="img/logo.svg"><div class="names"><span>Varun &amp; Shreya</span><small>December 2027 · Pune &amp; Mumbai</small></div></div><button class="top-reminder" id="bell" data-a="bell"></button></div></header>
 <div class="content" id="view"><p>Loading…</p></div>
@@ -171,17 +172,19 @@ const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toStr
 const noStay=()=>({Pune:{on:false,days:'',booked:false},Mumbai:{on:false,days:'',booked:false}});
 /* start the next guest from the last answers, so there is less to choose */
 const last=()=>{try{const l=JSON.parse(localStorage.lastGuest);if(TIERS[l.tier]&&/^(Shreya|Varun)$/.test(l.side))return l}catch{}return{side:'Varun',tier:0}};
-const blank={guests:()=>({name:'',side:F.side||last().side,tier:last().tier,group:'',infant:false,senior:false,ord:0,solo:false,origin:'',other:'',stay:'unknown',stays:noStay(),arriveDate:'',arriveTime:'',airport:'',phone:'',email:'',status:0}),event:()=>newEvent(),item:()=>({kind:'shopping',name:'',price:'',notes:'',done:false}),tasks:()=>({name:'',due:today(),owner:'Both',done:false})};
+const blank={guests:()=>({name:'',side:F.side||last().side,tier:last().tier,norec:false,group:'',infant:false,senior:false,ord:0,solo:false,origin:'',other:'',stay:'unknown',stays:noStay(),arriveDate:'',arriveTime:'',airport:'',phone:'',email:'',status:0}),event:()=>newEvent(),item:()=>({kind:'shopping',name:'',price:'',notes:'',done:false}),tasks:()=>({name:'',due:today(),owner:'Both',done:false})};
 const coll={guests:'guests',event:'entries',item:'entries',tasks:'tasks'}, noun={guests:'guest',event:'event',item:'item',tasks:'reminder'};
 /* an infant follows the family's reply until one is set for them */
 const G0=()=>{const l=demo||S.guests;return l.some(g=>g.infant&&!g.status)?l.map(g=>{if(!g.infant||g.status||!norm(g.group))return g;const f=l.filter(p=>!p.infant&&norm(p.group)===norm(g.group)).map(p=>p.status),s=f.includes(2)?2:f.includes(1)?1:f.length&&f.every(x=>x===3)?3:0;return s?{...g,status:s}:g}):l};
 const unset=g=>!g.side||g.tier<0;
 const G=()=>{const l=G0();if(!l.some(unset))return l;const S1=new Map,T1=new Map;for(const g of[...l].sort((a,b)=>(a.ord||0)-(b.ord||0))){const k=norm(g.group);if(!k)continue;if(g.side&&!S1.has(k))S1.set(k,g);if(g.tier>=0&&!T1.has(k))T1.set(k,g)}
- return l.map(g=>{const k=norm(g.group);if(!k||!unset(g))return g;const s=S1.get(k),t=T1.get(k);return{...g,side:g.side||s?.side||'',...(g.tier<0&&t?{tier:t.tier,...(g.stay==='unknown'?{stay:t.stay,stays:t.stays}:{})}:{})}})};
+ return l.map(g=>{const k=norm(g.group);if(!k||!unset(g))return g;const s=S1.get(k),t=T1.get(k);return{...g,side:g.side||s?.side||'',...(g.tier<0&&t?{tier:t.tier,norec:t.norec,...(g.stay==='unknown'?{stay:t.stay,stays:t.stays}:{})}:{})}})};
 const heads=l=>l.filter(g=>!g.infant).length;
 const party=l=>{const n=heads(l),k=l.length-n;return[n&&pl(n,'guest'),k&&k+' under 5'].filter(Boolean).join(' + ')};
-const FNS=['Haldi Mehendi','Wedding','Reception'],atFn=(g,i)=>g.tier>=0&&g.tier<=i&&g.status!==3&&!skips(g,FK[i]);
+const FNS=['Haldi Mehendi','Wedding','Reception'],atFn=(g,i)=>g.tier>=0&&g.tier<=i&&g.status!==3&&!(i===2&&noRec(g))&&!skips(g,FK[i]);
 const catCounts=l=>{const no=heads(l.filter(g=>g.tier===-1));return`<section class="cats" aria-label="People at each function"><div>${FNS.map((t,i)=>{const m=l.filter(g=>atFn(g,i)),k=m.length-heads(m);return`<button id="cat-${i}" data-a="cat" data-v="${i}" aria-pressed="${F.fn===i}"><span>${t}</span><strong>${heads(m)}</strong>${k?`<small>+ ${k} under 5</small>`:''}</button>`}).join('')}</div>${no?`<p>${no} more without a category yet</p>`:''}</section>`};
+const noRec=g=>!!g.norec&&(g.tier===0||g.tier===1);
+const tierOf=g=>tierName(g.tier)+(noRec(g)?' (No Reception)':'');
 const tierName=t=>TIERS[t]?.[0]||'';
 const cities=g=>g.stay==='yes'?CITY.filter(c=>g.stays[c].on):[];
 const toBook=(g,c)=>g.status!==3&&g.stay==='yes'&&(c?g.stays[c].on&&!g.stays[c].booked:!cities(g).length||cities(g).some(c=>!g.stays[c].booked));
@@ -205,7 +208,7 @@ const P={pen:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const VIEWS=[['guests','Guest Management','users'],['itinerary','The Day','cal'],['shopping','Wedding Shopping','bag']];
 const fam=s=>{const a=$('dlg').querySelector('article');if(a)a.dataset.family=s};
-const shown=()=>G().filter(g=>(!F.side||g.side===F.side)&&(F.fn<0||atFn(g,F.fn))&&(F.tier<0||g.tier===F.tier)&&stayOk(g,F.stay)&&[g.name,from(g),...cities(g),g.group,g.airport,g.phone,g.email,tierName(g.tier)].join(' ').toLowerCase().includes(F.q.trim().toLowerCase()));
+const shown=()=>G().filter(g=>(!F.side||g.side===F.side)&&(F.fn<0||atFn(g,F.fn))&&(F.tier<0||g.tier===F.tier)&&stayOk(g,F.stay)&&[g.name,from(g),...cities(g),g.group,g.airport,g.phone,g.email,tierOf(g)].join(' ').toLowerCase().includes(F.q.trim().toLowerCase()));
 const rs=(g,r)=>!r||(r===1?g.status<2:g.status>1);
 const filtered=()=>shown().filter(g=>F.sub>=0?g.status===F.sub:rs(g,F.rsvp)).sort((a,b)=>a.name.localeCompare(b.name));
 const empty=(i,h,p,x='')=>`<div class="empty"><div class="post">${ic(i)}</div><h2>${h}</h2>${p?`<p>${p}</p>`:''}${x}</div>`;
@@ -227,14 +230,14 @@ const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const arrives=g=>{if(!g.arriveDate)return'';const d=new Date(g.arriveDate+'T12:00'),[H,M]=(g.arriveTime||'').split(':'),at=g.airport.replace(/\s*\([^)]*\)\s*$/,'').trim();return`Arrives ${nth(d.getDate())} ${d.toLocaleDateString('en-GB',{month:'short'})}${M?` at ${H%12||12}:${M} ${H<12?'am':'pm'}`:''}${at?', '+at:''}`};
 const coming=l=>{const a=uniq(l.map(arrives)).filter(Boolean),f=uniq(l.map(from)).filter(Boolean);return a.length?{t:a.join(' / '),a:1}:{t:f.length?'From '+f.join(' / '):'Origin unknown'}};
 const entry=(g,name,count,tier,people,origin,stay,pill)=>`<div class="item" data-family="${esc(g.side)}"><button class="person" id="g-${esc(g.id)}" data-a="open" data-v="${esc(g.id)}"><i>${ini(g.name)}</i><div class="identity"><b>${esc(name)}</b><small><span class="familyname">${count}</span>${tier?' · '+esc(tier):''}</small></div><span class="people">${people}</span><span class="travel">${esc(stay)}<small${origin.a?' class="arr"':''}>${esc(origin.t)}</small></span></button><button class="rowedit" id="ed-${esc(g.id)}" data-a="edit" data-v="${esc(g.id)}" aria-label="Edit ${esc(name)}" title="Edit">${ic('pen')}</button>${pill}</div>`;
-const guestRow=(g,inFam)=>entry(g,g.name,party([g]),tierName(g.tier),sub(g,inFam),coming([g]),stayTxt(g),`<button class="pill s${g.status}" data-a="${g.status<2&&!g.infant?'send':'open'}" data-v="${esc(g.id)}">${g.status?RSVP[g.status]:g.infant?'With family':'Send RSVP'}</button>`);
+const guestRow=(g,inFam)=>entry(g,g.name,party([g]),tierOf(g),sub(g,inFam),coming([g]),stayTxt(g),`<button class="pill s${g.status}" data-a="${g.status<2&&!g.infant?'send':'open'}" data-v="${esc(g.id)}">${g.status?RSVP[g.status]:g.infant?'With family':'Send RSVP'}</button>`);
 /* which list an open family was opened in; it stays there until closed */
 const openIn=h=>h.map(g=>F.fams[g.id]).find(Boolean);
 const stayRow=(h,sec)=>{const o=!!openIn(h),n=h[0].group||h[0].name,ids=esc(h.map(g=>g.id).join(','));
  return`<div class="room"><div class="famrow"><button class="famname" id="f-${esc(h[0].id)}" data-a="famopen" data-s="${sec}" data-v="${ids}" aria-expanded="${o}"><span><b>${esc(n)}</b><small>${party(h)}</small></span></button>${CITY.map(c=>{const need=h.filter(g=>cities(g).includes(c)),b=need.filter(g=>g.stays[c].booked).length,all=need.length&&b===need.length;return need.length?`<button class="cityb${b&&!all?' part':''}" id="b-${c}-${esc(h[0].id)}" data-a="bookcity" data-c="${c}" data-v="${ids}" aria-pressed="${all?'true':b?'mixed':'false'}" aria-label="${c} booked for ${esc(n)}">${all?ic('check'):''}${c}</button>`:`<span class="cityb none" aria-hidden="true">${c}</span>`}).join('')}<button class="famchev" data-a="${o?'famshut':'famopen'}" data-s="${sec}" data-v="${ids}" aria-expanded="${o}" aria-label="${o?'Close':'Open'} ${esc(n)}">${ic('next').replace('<svg','<svg class="chev"')}</button></div>${o?`<div class="fambody"><div class="stayhead" aria-hidden="true"><span></span>${CITY.map(c=>`<span>${c}</span>`).join('')}</div>${h.length>1?`<div class="staymem"><span><b>Everyone</b><small>All eligible places</small></span><button class="tickb every" role="checkbox" id="t-all-${esc(h[0].id)}" data-a="tickall" data-v="${ids}" aria-checked="${allOn(h)?'true':h.some(g=>cities(g).length)?'mixed':'false'}" aria-label="Everyone in ${esc(n)}, all places"><i>${allOn(h)?ic('check'):''}</i><small>All</small></button></div>`:''}${h.map(g=>`<div class="staymem"><span><b>${esc(g.name)}</b><small>${RSVP[g.status]}</small></span>${CITY.map(c=>{const on=cities(g).includes(c);return on||invited(g).includes(c)?`<button class="tickb" role="checkbox" id="t-${c}-${esc(g.id)}" data-a="tickcity" data-c="${c}" data-v="${esc(g.id)}" data-fam="${ids}" aria-checked="${on}" aria-label="${esc(g.name)} staying in ${c}"><i>${on?ic('check'):''}</i><small>${on?g.stays[c].days?pl(+g.stays[c].days,'Day'):'Days TBD':'&nbsp;'}</small></button>`:'<span class="tickb"></span>'}).join('')}</div>`).join('')}<div class="famacts"><button class="light" data-a="edit" data-v="${esc(h[0].id)}">${h.length>1?'Edit family':'Edit guest'}</button><button class="mark-room" data-a="famshut" data-v="${ids}">Close</button></div></div>`:''}</div>`};
 /* someone who was following their family's stay gets their own copy first, so each person can be ticked separately */
 /* where each category is invited: Here for the Buffet is Mumbai only */
-const invited=g=>g.tier===2?['Mumbai']:CITY, allOn=h=>h.every(g=>invited(g).every(c=>cities(g).includes(c)));
+const invited=g=>g.tier===2?['Mumbai']:noRec(g)?['Pune']:CITY, allOn=h=>h.every(g=>invited(g).every(c=>cities(g).includes(c)));
 function setStays(fam,want){const keep=(demo||S.guests).filter(g=>fam.includes(g.id)).map(g=>[g.id,clone({stay:g.stay,stays:g.stays})]);
  return Promise.all(G().filter(g=>fam.includes(g.id)).map(g=>{const raw=(demo||S.guests).find(x=>x.id===g.id),w=want(g),st=clone(g.stays);if(!w.length&&raw.stay===g.stay)return;
   if(g.stay!=='yes')for(const c of CITY)st[c]={on:false,days:'',booked:false};for(const[c,on]of w)st[c]=on?{...st[c],on:true,days:st[c].days||(g.tier===0?DAYS[c]:'')}:{...st[c],on:false,booked:false};
@@ -336,7 +339,7 @@ function people(){if(D.id&&!D.mem)return;const x=D.extra||=[];if((x.length?x.at(
  if(D.mem&&n===D.n0&&all[0]===D.was.name){if(!D.own&&D.group!==D.was.group)$('group').value=D.group=D.was.group}else if(!D.own){D.group=n>2?familyName(all[0]):n===2?coupleName(all):'';if($('group').value!==D.group)$('group').value=D.group}}
 const FORM={
 guests:()=>`${D.id||demo?'':`<button type="button" class="r imp" data-a="phone"><span>Import from contacts</span>${ic('next')}</button><button type="button" class="r imp" data-a="tosheet"><span>Edit in Excel</span>${ic('next')}</button>`}<div class="gl bare"><div class="xr first">${nm('Full name',100).replace(bad('name'),'')}<div class="cks" id="ages">${(D.id?['infant','senior']:['senior']).map(k=>box(k,k,`data-f="${k}"`,D[k])).join('')}</div></div>${bad('name')}${D.id&&!D.mem?'':'<div id="more-names"></div>'}<label class="r" id="w-group"><span>Family group</span><input id="group" data-f="group" maxlength="80" placeholder="Optional" autocomplete="off" value="${esc(D.group)}" aria-describedby="gh"></label><div class="suggestions" id="sug" role="group" aria-label="Suggested family groups"></div><p class="hint" id="gh" aria-live="polite"></p>${seg('side','Side',SIDE)}</div>
-<fieldset class="gl ls" aria-label="Invitation category">${TIERS.map((t,i)=>`<label class="r"><input type="radio" name="tier" id="tier-${i}" data-f="tier" value="${i}" ${D.tier===i?'checked':''}><span><b>${t[0]}</b><small>${t[1]}</small></span><span class="tk">${ic('check')}</span></label>`).join('')}</fieldset>
+<fieldset class="gl ls" aria-label="Invitation category">${TIERS.map((t,i)=>`<label class="r"><input type="radio" name="tier" id="tier-${i}" data-f="tier" value="${i}" ${D.tier===i?'checked':''}><span><b>${t[0]}</b><small>${t[1]}</small></span><span class="tk">${ic('check')}</span></label>`).join('')}</fieldset><label class="norec" id="nr"><span>No Reception</span><span class="ck"><input type="checkbox" id="norec" data-f="norec" ${D.norec?'checked':''}></span></label>
 ${D.id||D.more?'':`<button type="button" class="r more" id="moreb" data-a="more"><span>Add details<small id="ms"></small></span>${ic('plus')}</button>`}<div id="more" ${D.id||D.more?'':'hidden'}><div class="gl">${menu('origin','Travelling from',[['','Unknown'],...FROM.map(x=>[x,x])])}<div id="oth">${fld('other','City or country','maxlength="100" placeholder="Required"')}</div><button type="button" class="r" id="arrb" data-a="arr" aria-expanded="${!!(D.arriveDate||D.arriveTime||D.airport)}"><span>Arrival in India</span>${ic('next').replace('<svg','<svg class="chev"')}</button><div id="arr" ${D.arriveDate||D.arriveTime||D.airport?'':'hidden'}>${date('arriveDate','Date')}${fld('arriveTime','Time (IST)','type="time"')}${fld('airport','Airport','maxlength="120" placeholder="Name or code"')}<div class="suggestions">${['Mumbai (BOM)','Pune (PNQ)','Delhi (DEL)'].map(a=>`<button type="button" data-a="air" data-v="${a}">${a}</button>`).join('')}</div></div></div>
 <div class="gl">${menu('stay','Accommodation',[['unknown','Follow up'],['yes','Needs stay'],['no','No stay']])}<div id="cit">${CITY.map((c,i)=>`<div id="c-${c}">${sw('on-'+c,`${c}<small>${i?'Reception':'Haldi, Mehendi &amp; wedding'}</small>`,D.stays[c].on)}<div id="cd-${c}"><div class="r"><span>Days in ${c}</span><div class="step"><button type="button" data-a="step" data-v="${c}" data-n="-1" aria-label="Fewer days in ${c}">−</button><input id="days-${c}" data-f="days-${c}" type="number" inputmode="numeric" min="1" max="365" placeholder="TBD" aria-label="Days in ${c}" value="${esc(D.stays[c].days)}"><button type="button" data-a="step" data-v="${c}" data-n="1" aria-label="More days in ${c}">+</button></div></div>${sw('booked-'+c,c+' booked',D.stays[c].booked)}</div></div>`).join('')}<p class="hint" id="ch">Turn on each city where they need a room.</p></div>
 <div id="w-solo">${sw('solo','Separate room',D.solo)}</div></div>
@@ -355,7 +358,8 @@ function form(k,g){if(k==='guests'&&g.id&&!g.mem)return editFamily(g);kind=k;mon
  if(k==='guests'&&!g.id)autoStay();if(k==='guests'&&!D.nums)D.nums=D.id?kinOf().filter(g=>g.phone).map(g=>({who:g.id,...splitPhone(g.phone)})):[];paint();orig=JSON.stringify(D);if(!g.id)$('name').focus()}
 function paint(){const n=kind==='rsvp'?'Dates and venues':kind==='tasks'?(D.id?'Edit reminder':'New reminder'):(D.id?'Edit ':'Add ')+(D.mem?.length>1?'family':noun[kind]);show(`${head(n)}<form novalidate>${FORM[kind]()}<p class="err" id="ferr" role="alert" hidden></p>${D.id?`<button type="button" class="link rm" data-a="remove">Remove ${D.mem?.length>1?'family':noun[kind]}</button>`:''}<div class="df"><button type="submit" class="wide" value="done">Save</button></div></form>`);sync()}
 function sync(){fam(kind==='guests'?D.side:kind==='tasks'?D.owner:'');if(kind!=='guests')return;
- people();numbers();if($('ms'))$('ms').textContent=D.auto?'Stay added in Pune and Mumbai':'Travel, stay and contact. Optional, any time.';$('oth').hidden=D.origin!=='Other';$('cit').hidden=D.stay!=='yes';for(const c of CITY){$('cd-'+c).hidden=!D.stays[c].on;$('c-'+c).classList.toggle('on',D.stays[c].on)}$('ch').hidden=CITY.some(c=>D.stays[c].on);
+ const nr=noRec(D);$('nr').hidden=D.tier!==0&&D.tier!==1;$('c-Mumbai').hidden=nr;if(nr&&D.stays.Mumbai.on){D.stays.Mumbai.on=false;$('on-Mumbai').checked=false}
+ people();numbers();if($('ms'))$('ms').textContent=D.auto?'Stay added in Pune'+(nr?'':' and Mumbai'):'Travel, stay and contact. Optional, any time.';$('oth').hidden=D.origin!=='Other';$('cit').hidden=D.stay!=='yes';for(const c of CITY){$('cd-'+c).hidden=!D.stays[c].on;$('c-'+c).classList.toggle('on',D.stays[c].on)}$('ch').hidden=CITY.some(c=>D.stays[c].on);
  const gs=new Map;for(const g of G())if(g.group&&g.id!==D.id&&!D.mem?.includes(g.id)){const k=norm(g.group);gs.has(k)||gs.set(k,{v:g.group,m:[]});gs.get(k).m.push(g)}
  const q=norm(D.group),ex=gs.get(q),ns=norm(D.name).split(' '),last=ns.length>1?ns.at(-1):'';
  /* rank: starts with what's typed, then any word that does, then a member's name; same surname and same side break ties */
@@ -551,6 +555,7 @@ async function submit(){if(saving||!kind)return;if(kind==='rsvp')return saveDeta
   let n=o.num.trim();if(n){n=n.startsWith('+')?n:o.cc+' '+n.replace(/^0+/,'');const d=n.replace(/\D/g,'');if(/[^\d\s()+.-]/.test(n)||d.length<7||d.length>15)b.push(fail('num','That number doesn’t look right. Check the digits.'))}o.phone=n;delete o.more;delete o.auto;delete o.own;delete o.key;for(const[i,x]of o.nums.entries()){if(!callable().some(p=>p.k===x.who))continue;const v=joinPhone(x.cc,x.num);if(v===null)b.push(fail('nm-'+i,'That number doesn’t look right. Check the digits.'));else tel[x.who]=v}delete o.nums;(o.extra||[]).forEach((p,i)=>p.phone=tel[i]||'');for(const p of o.extra||[])p.name=tidy(p.name);crowd=[o,...(o.extra||[]).filter(p=>p.name)];delete o.extra;if(crowd.length>1)o.solo=false;delete o.cc;delete o.num;
   o.email=o.email.trim();if(o.email&&!/^\S+@\S+\.\S+$/.test(o.email))b.push(fail('email','That email doesn’t look right.'));
   if(o.stay!=='yes')o.stays=noStay();else for(const c of CITY)if(!o.stays[c].on)o.stays[c]=noStay()[c]}
+ if(kind==='guests'){o.norec=noRec(o);if(o.norec)o.stays.Mumbai=noStay().Mumbai}
  if(kind==='event'){if(!o.date)b.push(fail('date','Pick a date.'));if(!o.time)b.push(fail('time','Add a start time.'))}
  if(kind==='item'){o.price=o.price.replace(/[,\s₹]/g,'');if(o.price&&!/^\d+(\.\d{1,2})?$/.test(o.price))b.push(fail('price','Use numbers only, like 12,500.'))}
  if(b.length){$(b[0]).focus();return}
@@ -617,6 +622,40 @@ Come hungry and ready to celebrate!
 
 With love,
 Shreya & Varun`];
+/* the same messages for families who aren't invited to the reception */
+const MSGNR=[n=>`Hi ${n}! ❤️
+
+We're getting married, and we couldn't imagine celebrating without you!
+
+From the Haldi and Mehendi to the wedding in Pune, we'd love for you to be part of every little moment, including all the inevitable wedding chaos.
+
+📍 Pune
+📅 December 2027
+
+As we begin planning, please let us know which celebrations you'll be joining us for, where you'll be travelling from and whether you'll need accommodation in Pune.
+
+[RSVP Link]
+
+We can't wait to celebrate with you!
+
+With love,
+Shreya & Varun`,n=>`Hi ${n}! ❤️
+
+We're tying the knot this December 2027, and we'd love to have you celebrate this special occasion with us!
+
+Join us for our wedding celebrations in Pune.
+
+📍 Pune
+📅 December 2027
+
+To help us make arrangements, please let us know if you'll be joining us and whether you'll require accommodation in Pune.
+
+[RSVP Link]
+
+Looking forward to celebrating together!
+
+With love,
+Shreya & Varun`];
 const newToken=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g,'x').replace(/\//g,'y');
 /* keep the link a family already has, unless someone who left for another family still carries it */
 const tokenFor=h=>h.map(g=>g.rsvp).find(t=>t&&!G().some(o=>o.rsvp===t&&!h.some(x=>x.id===o.id)))||newToken();
@@ -640,11 +679,11 @@ const listed=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l.at(-1);
 function reply(h){const a=grown(h).map(g=>g.status),yes=a.filter(s=>s===2).length;if(a.every(s=>s===a[0]))return{s:a[0],t:a[0]?RSVP[a[0]]:'Send RSVP'};return yes?{s:2,t:`${yes} of ${a.length} coming`,mixed:1}:a.includes(0)?{s:0,t:'Send RSVP',mixed:1}:{s:1,t:RSVP[1],mixed:1}}
 /* someone who can't come doesn't count towards the family's stay */
 const stayOf=h=>{const l=h.filter(g=>g.status!==3);return uniq((l.length?l:h).map(stayTxt))};
-const familyRow=h=>{const g=h[0],r=reply(h),st=stayOf(h);return entry(g,label(h),party(h),uniq(h.map(p=>tierName(p.tier))).filter(Boolean).join(' / '),`<small>${h.map(p=>esc(p.name.split(' ')[0])+(age(p)?` (${esc(age(p))})`:'')).join(', ')}</small>${care(h).replace(/<(\/?)p/g,'<$1span')}`,coming(h),st.length>1?'Stays differ':st[0],`<button class="pill s${r.s}" data-a="${r.s<2?'send':'open'}" data-v="${esc(g.id)}">${r.t}</button>`)};
+const familyRow=h=>{const g=h[0],r=reply(h),st=stayOf(h);return entry(g,label(h),party(h),uniq(h.map(p=>tierOf(p))).filter(Boolean).join(' / '),`<small>${h.map(p=>esc(p.name.split(' ')[0])+(age(p)?` (${esc(age(p))})`:'')).join(', ')}</small>${care(h).replace(/<(\/?)p/g,'<$1span')}`,coming(h),st.length>1?'Stays differ':st[0],`<button class="pill s${r.s}" data-a="${r.s<2?'send':'open'}" data-v="${esc(g.id)}">${r.t}</button>`)};
 const hold=h=>{D={...clone(h[0]),mem:h.map(g=>g.id)};kind=''};
 function detail(g,open){const h=whole(g),many=h.length>1,r=reply(h);g=h[0];hold(h);if(r.mixed)D.status='';
  const nums=h.filter(p=>p.phone),mails=h.filter(p=>p.email),st=stayOf(h),ar=h.find(p=>p.arriveDate||p.arriveTime||p.airport)||g;
- show(`${head(label(h))}<div class="detailhead"><i>${ini(g.name)}</i><div>${uniq(h.map(p=>tierName(p.tier))).join(' / ')}<small class="familyname">${party(h)}</small></div></div>
+ show(`${head(label(h))}<div class="detailhead"><i>${ini(g.name)}</i><div>${uniq(h.map(p=>tierOf(p))).join(' / ')}<small class="familyname">${party(h)}</small></div></div>
 <dl>${many?`<dt>Family</dt><dd>${h.map(p=>esc(p.name)+(age(p)?` <small>${esc(age(p))}</small>`:'')).join('<br>')}</dd>`:age(g)?`<dt>Age</dt><dd>${esc(age(g))}</dd>`:''}${!many&&g.solo?'<dt>Room</dt><dd>Separate room</dd>':''}<dt>Travelling from</dt><dd>${esc(uniq(h.map(from)).join(' / ')||'Unknown')}</dd><dt>Stay</dt><dd>${st.length>1?h.map(p=>esc(p.name.split(' ')[0]+' · '+stayTxt(p))).join('<br>'):esc(st[0])}</dd></dl>
 <details><summary>Arrival in India</summary><p>${esc([nice(ar.arriveDate),ar.arriveTime&&clock(ar.arriveTime)+' IST'].filter(Boolean).join(' at ')||'Arrival to confirm')}<br>${esc(ar.airport||'Airport to confirm')}</p></details>
 ${repliesOf(h)?`<dl>${repliesOf(h)}</dl>`:''}<dl><dt>WhatsApp</dt><dd>${nums.map(p=>esc((many?p.name.split(' ')[0]+' ':'')+p.phone)).join('<br>')||'Not added'}</dd><dt>Email</dt><dd>${mails.map(p=>esc(p.email)).join('<br>')||'Not added'}</dd></dl>
@@ -654,13 +693,13 @@ ${h.every(p=>p.infant)?'':`<button class="wide" data-a="send" data-v="${esc(g.id
 const setAll=(ids,v)=>Promise.all(G().filter(g=>ids.includes(g.id)).map(g=>put('guests',g.id,{status:g.infant&&ids.length>1?0:v})));
 function send(g){const h=whole(g),many=h.length>1;g=h[0];if(!h.some(p=>p.tier>=0)){editFamily(g);toast('Choose a category first, so the invitation is right.');return}hold(h);
  const hi=!many?g.name:h.length>5?firsts(h)[0]+' and family':listed(firsts(h)),tier=Math.min(...h.map(p=>p.tier).filter(t=>t>=0)),nums=grown(h).filter(p=>p.phone),mail=h.filter(p=>p.email).map(p=>p.email);D.mail=mail.join(',');
- const t=tokenFor(h),m=MSG[tier](hi).replace('[RSVP Link]',rsvpUrl(t)),miss=FK.slice(tier).some(k=>{const d=details()[k];return!d?.date||!d.time||!d.place});
- show(`${head('RSVP request','open')}<p>${esc(label(h))} · ${TIERS[tier][0]}</p><textarea id="msg" aria-label="Invitation">${esc(m)}</textarea><p class="lk" id="lk" role="status">Preparing their RSVP link…</p><div class="grid">${nums.length?nums.map(p=>`<a class="wa" data-p="${esc(p.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">${ic('chat')}WhatsApp${nums.length>1?' '+esc(p.name.split(' ')[0]):''}</a>`).join(''):`<button disabled>${ic('chat')}WhatsApp</button>`}${mail.length?`<a id="em">${ic('mail')}Email</a>`:`<button disabled>${ic('mail')}Email</button>`}</div><button class="link" data-a="copy" data-wait disabled>${ic('copy')}<span>Copy message</span></button><small>${many?'One request covers the whole family. ':''}Send it, then mark it as sent. Their answers appear here by themselves.</small><button class="link" data-a="rsvpinfo">${miss?'Add dates, times and venues':'Edit dates, times and venues'}</button>${reply(h).s<2?'<button class="wide" data-a="sent" data-wait disabled>Mark as sent</button>':''}`);fam(g.side);ready4(h,t)}
+ const t=tokenFor(h),nr=h.every(p=>p.tier<0||noRec(p)),m=(nr?MSGNR:MSG)[tier](hi).replace('[RSVP Link]',rsvpUrl(t)),miss=FK.slice(tier,nr?2:3).some(k=>{const d=details()[k];return!d?.date||!d.time||!d.place});
+ show(`${head('RSVP request','open')}<p>${esc(label(h))} · ${TIERS[tier][0]}${nr?' (No Reception)':''}</p><textarea id="msg" aria-label="Invitation">${esc(m)}</textarea><p class="lk" id="lk" role="status">Preparing their RSVP link…</p><div class="grid">${nums.length?nums.map(p=>`<a class="wa" data-p="${esc(p.phone.replace(/\D/g,''))}" target="_blank" rel="noopener">${ic('chat')}WhatsApp${nums.length>1?' '+esc(p.name.split(' ')[0]):''}</a>`).join(''):`<button disabled>${ic('chat')}WhatsApp</button>`}${mail.length?`<a id="em">${ic('mail')}Email</a>`:`<button disabled>${ic('mail')}Email</button>`}</div><button class="link" data-a="copy" data-wait disabled>${ic('copy')}<span>Copy message</span></button><small>${many?'One request covers the whole family. ':''}Send it, then mark it as sent. Their answers appear here by themselves.</small><button class="link" data-a="rsvpinfo">${miss?'Add dates, times and venues':'Edit dates, times and venues'}</button>${reply(h).s<2?'<button class="wide" data-a="sent" data-wait disabled>Mark as sent</button>':''}`);fam(g.side);ready4(h,t)}
 function links(){if(!D?.ok)return;const t=encodeURIComponent($('msg').value);$('dlg').querySelectorAll('.wa').forEach(a=>a.href='https://wa.me/'+a.dataset.p+'?text='+t);if($('em'))$('em').href='mailto:'+encodeURIComponent(D.mail).replace(/%40/g,'@').replace(/%2C/g,',')+'?subject=Wedding%20RSVP&body='+t}
 /* the same form as adding, already filled in with everyone */
 function editFamily(g){const h=whole(g),d=clone(h[0]);d.mem=h.map(p=>p.id);d.was=clone(h[0]);d.n0=h.length;d.extra=h.slice(1).map(p=>({id:p.id,name:p.name,infant:p.infant,senior:p.senior,had:p.phone}));
  d.nums=h.slice(1).flatMap((p,i)=>p.phone&&!p.infant?[{who:String(i),...splitPhone(p.phone)}]:[]);d.own=d.gauto===false;form('guests',d)}
-const SHARED=['side','tier','origin','other','stay','stays','arriveDate','arriveTime','airport','status'];
+const SHARED=['side','tier','norec','origin','other','stay','stays','arriveDate','arriveTime','airport','status'];
 async function saveFamily(o,ex,tel,m){const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),all=[{id:o.id,name:o.name,infant:o.infant,senior:o.senior,phone:o.phone,lead:1},...ex.map((p,i)=>({...p,phone:p.infant?p.had||'':tel[i]||''}))],stay=all.filter(p=>p.name),out=m.mem.filter(id=>!stay.some(p=>p.id===id)),many=stay.length>1;
  const changed=Object.fromEntries(SHARED.filter(k=>!eq(o[k],m.was[k])).map(k=>[k,o[k]])),group=o.group||(many?m.g0||familyName(stay[0].name):''),saved0=(demo||S.guests).filter(g=>m.mem.includes(g.id)).map(clone),gone=saved0.filter(g=>out.includes(g.id)),top=Math.max(0,...G().filter(g=>m.mem.includes(g.id)).map(g=>+g.pos||0));
  for(const[i,p]of stay.entries()){const now=G().find(g=>g.id===p.id),d={...changed,group,name:p.name,infant:!!p.infant,senior:!!p.senior,phone:p.phone,ord:i,gauto:!m.own};if('status'in d&&p.infant&&many)d.status=0;if(p.lead)Object.assign(d,{email:o.email,solo:many?false:o.solo});
@@ -700,6 +739,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.pick){X[t.da
  if(f==='fn')moveEvent();
  if(f==='origin'){if(!D.num){const c={USA:'+1',Canada:'+1',Mumbai:'+91',Pune:'+91'}[v];if(c){D.cc=c;$('cc').value=c}}if(v==='Other'){sync();$('other').focus()}}
  if(f==='stay'&&v==='yes'&&D.tier===2&&!CITY.some(c=>D.stays[c].on)){D.stays.Mumbai.on=true;$('on-Mumbai').checked=true}
+ if(f==='norec'&&!v&&D.tier===0&&D.stay==='yes'){D.stays.Mumbai.on=true;D.stays.Mumbai.days||=DAYS.Mumbai;$('on-Mumbai').checked=true;$('days-Mumbai').value=D.stays.Mumbai.days}
  if(f==='stay'||m)D.auto=false;if(f==='tier'){autoStay();$('stay').value=D.stay;for(const c of CITY){$('on-'+c).checked=D.stays[c].on;$('booked-'+c).checked=D.stays[c].booked;$('days-'+c).value=D.stays[c].days}}
  if(m&&m[1]==='on'&&v&&D.tier===0&&!D.stays[m[2]].days){D.stays[m[2]].days=DAYS[m[2]];$('days-'+m[2]).value=DAYS[m[2]]}
  if(f==='price'){const raw=t.value.replace(/,/g,'');if(/^\d{1,9}(\.\d{0,2})?$/.test(raw)){const [a,b]=raw.split('.'),end=t.value.length-t.selectionStart;t.value=Number(a).toLocaleString('en-IN')+(b!==undefined?'.'+b:'');t.setSelectionRange(t.value.length-end,t.value.length-end)}D.price=t.value.replace(/,/g,'')}
@@ -707,7 +747,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.pick){X[t.da
 const redo=o=>{const g=D&&!kind&&$('status')&&G().find(g=>g.id===D.id);if(g){detail(g,o);$('status').focus()}};
 const route=()=>{const h=location.hash.slice(1);if(h!=='itinerary')dayPick=null;view=['itinerary','shopping','reminders'].includes(h)?h:'guests';render();scrollTo(0,0)};
 addEventListener('hashchange',route);
-addEventListener('claude:export',e=>{if(view==='guests')e.detail.setRows('.list',G().map(g=>({Name:g.name,Side:g.side,Category:tierName(g.tier),'Family group':g.group,'Age':age(g),'Separate room':g.solo?'Yes':'',From:from(g),Stay:stayTxt(g),WhatsApp:g.phone,Email:g.email,RSVP:RSVP[g.status]})))});
+addEventListener('claude:export',e=>{if(view==='guests')e.detail.setRows('.list',G().map(g=>({Name:g.name,Side:g.side,Category:tierOf(g),'Family group':g.group,'Age':age(g),'Separate room':g.solo?'Yes':'',From:from(g),Stay:stayTxt(g),WhatsApp:g.phone,Email:g.email,RSVP:RSVP[g.status]})))});
 /* old or partial rows still load */
 const fix={notices:n=>({text:'',from:'Shreya',at:new Date(0).toISOString(),...n}),guests:g=>{const s=noStay();for(const c of CITY)Object.assign(s[c],g.stays?.[c]);const o={...blank.guests(),side:'Shreya',...g,stays:s};for(const k of['name','group','other','origin','phone','email','airport','arriveDate','arriveTime'])o[k]=String(o[k]??'');o.tier=TIERS[o.tier]?+o.tier:o.tier===-1?-1:0;if(o.tier===0&&o.stay==='yes')for(const c of CITY)if(s[c].on&&!s[c].days)s[c].days=DAYS[c];o.status=RSVP[o.status]?+o.status:0;return o},entries:e=>({fn:FUN.some(x=>x[0]===e.fn)?e.fn:guessDay(e.name||''),name:'',date:'',time:'',place:'',price:'',notes:'',done:false,...e}),tasks:t=>({name:'',due:today(),owner:'Both',done:false,...t})};
 /* ---------- messages to everyone, phone notifications and the Home Screen ---------- */
